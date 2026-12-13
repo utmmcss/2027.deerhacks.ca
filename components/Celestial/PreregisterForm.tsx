@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { Check, Loader2 } from 'lucide-react'
+import { Bell, Check, Loader2 } from 'lucide-react'
 
 type Status = 'idle' | 'loading' | 'success' | 'error'
 
@@ -9,9 +9,25 @@ const PreregisterForm = () => {
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState('')
 
+  // Simple format check mirroring the backend's `binding:"email"` rule.
+  // Server-side validation is still the source of truth.
+  const isValidEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!email || status === 'loading') return
+    if (status === 'loading') return
+
+    const trimmed = email.trim()
+    if (!trimmed) {
+      setStatus('error')
+      setError('Please enter your email address.')
+      return
+    }
+    if (!isValidEmail(trimmed)) {
+      setStatus('error')
+      setError('Please enter a valid email address.')
+      return
+    }
 
     setStatus('loading')
     setError('')
@@ -21,7 +37,7 @@ const PreregisterForm = () => {
       const response = await fetch(`${apiUrl}/api/subscribe`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: trimmed }),
       })
 
       if (!response.ok) {
@@ -51,7 +67,10 @@ const PreregisterForm = () => {
 
   return (
     <form onSubmit={handleSubmit} className="w-full max-w-md" noValidate>
-      <label htmlFor="preregister-email" className="block mb-2 text-sm text-muted-foreground">
+      <label
+        htmlFor="preregister-email"
+        className="block mb-3 font-display text-lg sm:text-xl font-bold text-gradient"
+      >
         Get notified when hacker applications open
       </label>
       <div className="flex flex-col sm:flex-row gap-2">
@@ -71,7 +90,7 @@ const PreregisterForm = () => {
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3 font-display font-bold text-primary-foreground transition-all hover:bg-primary/90 disabled:opacity-60"
+          className="inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-7 py-3 font-display font-bold text-primary-foreground shadow-lg shadow-primary/30 transition-all hover:bg-primary/90 hover:shadow-primary/50 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
         >
           {status === 'loading' ? (
             <>
@@ -79,7 +98,10 @@ const PreregisterForm = () => {
               <span>Joining...</span>
             </>
           ) : (
-            'Notify me'
+            <>
+              <Bell className="w-4 h-4" aria-hidden="true" />
+              <span>Notify me</span>
+            </>
           )}
         </button>
       </div>
@@ -88,9 +110,6 @@ const PreregisterForm = () => {
           {error}
         </p>
       )}
-      <p className="mt-2 text-xs text-muted-foreground/80">
-        Interest only. This is separate from your application and we won&apos;t share your email.
-      </p>
     </form>
   )
 }
