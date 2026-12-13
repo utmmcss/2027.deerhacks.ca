@@ -3,6 +3,7 @@ import Marquee from 'react-fast-marquee'
 
 import { Github, HardHat, Instagram, Linkedin } from 'lucide-react'
 
+import PreregisterForm from './PreregisterForm'
 import Starfield from './Starfield'
 
 // Same deer constellation as the 2026 hero, nudged down to make room for the crane.
@@ -393,6 +394,14 @@ const UnderConstruction = () => {
             We&apos;re putting together something new for UTM&apos;s premier hackathon. Follow us
             for dates, applications, and sneak peeks.
           </p>
+        </div>
+
+        {/* Preregister interest form */}
+        <div
+          className="mt-8 w-full flex justify-center opacity-0 animate-fade-in-up"
+          style={{ animationDelay: '0.6s' }}
+        >
+          <PreregisterForm />
         </div>
 
         <div className="flex items-center gap-4 mt-6">
