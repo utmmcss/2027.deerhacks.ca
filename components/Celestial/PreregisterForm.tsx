@@ -54,10 +54,10 @@ const PreregisterForm = () => {
 
   if (status === 'success') {
     return (
-      <div className="w-full max-w-md" aria-live="polite">
+      <div className="w-full" aria-live="polite">
         <div className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-primary/10 border border-primary/30">
-          <Check className="w-5 h-5 text-primary" aria-hidden="true" />
-          <span className="text-sm font-medium text-primary">
+          <Check className="w-5 h-5 shrink-0 text-primary" aria-hidden="true" />
+          <span className="whitespace-nowrap text-sm font-medium text-primary">
             You&apos;re on the list. We&apos;ll email you when applications open.
           </span>
         </div>
