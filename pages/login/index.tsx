@@ -84,7 +84,7 @@ const Login = () => {
         >
           <Container
             sx={{
-              minHeight: '100vh',
+              minHeight: 'var(--screen-h)',
               pt: '1rem',
               flexDirection: 'column',
               justifyContent: 'space-between',

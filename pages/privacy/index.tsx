@@ -1,7 +1,8 @@
 import NextLink from 'next/link'
 import { ReactNode } from 'react'
 
-import CelestialLayout from '@/components/Celestial/CelestialLayout'
+import RetroLayout from '@/components/Retro/RetroLayout'
+import { Window } from '@/components/Retro/win95'
 import {
     Database,
     Eye,
@@ -13,42 +14,26 @@ import {
     UserCheck,
 } from 'lucide-react'
 
-const SectionCard = ({
-  children,
-  className = '',
-}: {
-  children: ReactNode
-  className?: string
-}) => (
-  <div
-    className={`glass-card rounded-2xl p-6 sm:p-8 border border-border/60 ${className}`}
-  >
-    {children}
-  </div>
-)
-
-const SectionHeading = ({
+const Section = ({
   id,
-  children,
+  title,
   icon: Icon,
+  children,
 }: {
   id: string
-  children: ReactNode
+  title: string
   icon?: React.ComponentType<{ className?: string }>
+  children: ReactNode
 }) => (
-  <h2 id={id} className="scroll-mt-24">
-    <a
-      href={`#${id}`}
-      className="group inline-flex items-center gap-3 text-2xl sm:text-3xl font-display font-bold text-foreground hover:text-primary transition-colors no-underline"
-    >
-      {Icon && (
-        <span className="p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors">
-          <Icon className="w-5 h-5" />
-        </span>
-      )}
-      {children}
-    </a>
-  </h2>
+  <Window
+    id={id}
+    title={title}
+    icon={Icon && <Icon className="h-4 w-4 shrink-0" />}
+    className="scroll-mt-24"
+    bodyClassName="win-sunken p-4 sm:p-6 [&>:first-child]:mt-0"
+  >
+    {children}
+  </Window>
 )
 
 const SubHeading = ({ id, children }: { id: string; children: ReactNode }) => (
@@ -72,7 +57,7 @@ const LinkText = ({
   external?: boolean
 }) => {
   const className =
-    'text-primary hover:text-accent transition-colors underline underline-offset-2'
+    'text-primary hover:text-foreground transition-colors underline underline-offset-2'
 
   if (external) {
     return (
@@ -120,7 +105,7 @@ const DataCategory = ({
   title: string
   children: ReactNode
 }) => (
-  <div className="p-4 rounded-xl bg-secondary/30 border border-border/40">
+  <div className="win-raised p-4">
     <h4 className="font-display font-semibold text-foreground mb-2">{title}</h4>
     <div className="text-sm text-muted-foreground">{children}</div>
   </div>
@@ -128,15 +113,15 @@ const DataCategory = ({
 
 const Privacy = () => {
   return (
-    <CelestialLayout title="Privacy Policy">
+    <RetroLayout title="Privacy Policy">
       <div className="container mx-auto px-4 sm:px-6">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-bold mb-6 opacity-0 animate-fade-in-up">
-            <span className="text-gradient">Privacy</span> Policy
+          <h1 className="osd-fringe text-4xl sm:text-5xl md:text-6xl font-display text-white mb-6 opacity-0 animate-fade-in-up">
+            Privacy Policy
           </h1>
           <p
-            className="text-lg text-muted-foreground opacity-0 animate-fade-in-up"
+            className="text-lg text-white opacity-0 animate-fade-in-up"
             style={{ animationDelay: '0.2s' }}
           >
             How we collect, use, and protect your personal information.
@@ -149,10 +134,7 @@ const Privacy = () => {
           style={{ animationDelay: '0.3s' }}
         >
           {/* Overview */}
-          <SectionCard>
-            <SectionHeading id="overview" icon={Shield}>
-              Overview
-            </SectionHeading>
+          <Section id="overview" icon={Shield} title="Overview">
             <div className="mt-6 text-muted-foreground leading-relaxed">
               <p>
                 DeerHacks (&quot;DeerHacks,&quot; &quot;we,&quot;
@@ -175,13 +157,10 @@ const Privacy = () => {
                 <LinkText href="/code">Code of Conduct</LinkText>.
               </p>
             </div>
-          </SectionCard>
+          </Section>
 
           {/* Personal Data We Collect */}
-          <SectionCard>
-            <SectionHeading id="personal-data-we-collect" icon={Database}>
-              Personal Data We Collect
-            </SectionHeading>
+          <Section id="personal-data-we-collect" icon={Database} title="Personal Data We Collect">
 
             <div className="mt-6 space-y-6">
               <div id="data-collected-automatically" className="scroll-mt-24">
@@ -270,13 +249,10 @@ const Privacy = () => {
                 </div>
               </div>
             </div>
-          </SectionCard>
+          </Section>
 
           {/* How We Use Personal Data */}
-          <SectionCard>
-            <SectionHeading id="how-we-use-personal-data" icon={Eye}>
-              How We Use Personal Data
-            </SectionHeading>
+          <Section id="how-we-use-personal-data" icon={Eye} title="How We Use Personal Data">
             <p className="mt-4 text-muted-foreground mb-6">
               We use personal information solely for organizing and running
               DeerHacks, including communication with participants.
@@ -323,13 +299,10 @@ const Privacy = () => {
                 </BulletList>
               </div>
             </div>
-          </SectionCard>
+          </Section>
 
           {/* Who We Share Personal Data With */}
-          <SectionCard>
-            <SectionHeading id="who-we-share-personal-data-with" icon={Share2}>
-              Who We Share Personal Data With
-            </SectionHeading>
+          <Section id="who-we-share-personal-data-with" icon={Share2} title="Who We Share Personal Data With">
             <p className="mt-4 text-muted-foreground mb-4">
               Personal information may be disclosed to third parties only with
               your consent or as required by law. We may share your personal
@@ -347,13 +320,10 @@ const Privacy = () => {
                 Legal and regulatory authorities, where required by law
               </BulletItem>
             </BulletList>
-          </SectionCard>
+          </Section>
 
           {/* Data Security */}
-          <SectionCard className="border-primary/30 bg-primary/5">
-            <SectionHeading id="data-security" icon={Lock}>
-              Data Security
-            </SectionHeading>
+          <Section id="data-security" icon={Lock} title="Data Security">
             <p className="mt-4 text-muted-foreground mb-4">
               We are committed to protecting your Personal Information through
               technical and organizational measures.
@@ -380,13 +350,10 @@ const Privacy = () => {
                 numbers
               </BulletItem>
             </BulletList>
-          </SectionCard>
+          </Section>
 
           {/* Your Rights */}
-          <SectionCard>
-            <SectionHeading id="your-rights" icon={UserCheck}>
-              Your Rights
-            </SectionHeading>
+          <Section id="your-rights" icon={UserCheck} title="Your Rights">
             <p className="mt-4 text-muted-foreground mb-4">
               You can request access, update, or deletion of your personal data
               at{' '}
@@ -408,26 +375,20 @@ const Privacy = () => {
                 Use browser tracking blockers to limit analytics tracking
               </BulletItem>
             </BulletList>
-          </SectionCard>
+          </Section>
 
           {/* Changes & Contact */}
           <div className="grid gap-8 sm:grid-cols-2">
-            <SectionCard>
-              <SectionHeading id="changes-to-privacy-policy" icon={RefreshCw}>
-                Changes to Policy
-              </SectionHeading>
+            <Section id="changes-to-privacy-policy" icon={RefreshCw} title="Changes to Policy">
               <p className="mt-4 text-muted-foreground text-sm">
                 We reserve the right to modify this Privacy Policy. Review this
                 page periodically. Significant changes will be notified. By
                 continuing to use our Service after changes are published, you
                 consent to the changes.
               </p>
-            </SectionCard>
+            </Section>
 
-            <SectionCard>
-              <SectionHeading id="contact-information" icon={Mail}>
-                Contact Information
-              </SectionHeading>
+            <Section id="contact-information" icon={Mail} title="Contact Information">
               <p className="mt-4 text-muted-foreground text-sm">
                 For questions about this Policy, contact us at{' '}
                 <LinkText href="mailto:mcss@utmsu.ca" external>
@@ -435,7 +396,7 @@ const Privacy = () => {
                 </LinkText>
                 . For real-time assistance, join our Discord server.
               </p>
-            </SectionCard>
+            </Section>
           </div>
 
           {/* Last modified */}
@@ -444,7 +405,7 @@ const Privacy = () => {
           </p>
         </div>
       </div>
-    </CelestialLayout>
+    </RetroLayout>
   )
 }
 

@@ -12,6 +12,8 @@ const INITIAL_FEATURE_TOGGLES = {
 
   // TIME BASED TOGGLES
 
+  // Toggle for the full keepsake home page (off = coming-soon page)
+  fullHome: process.env.NEXT_PUBLIC_TOGGLE_FULL_HOME === 'true',
   // Toggle for hacker registration period
   signupHacker: process.env.NEXT_PUBLIC_TOGGLE_SIGNUP_HACKER === 'true',
   // Toggle for volunteer registration period

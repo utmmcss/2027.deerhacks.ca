@@ -9,6 +9,7 @@ const withPWA = require('next-pwa')({
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  devIndicators: false, // the dev "N" badge sat on top of the retro Start button
   output: 'standalone',
   transpilePackages: ['mui-tel-input'],
   images: {

@@ -1,7 +1,8 @@
 import NextLink from 'next/link'
 import { ReactNode } from 'react'
 
-import CelestialLayout from '@/components/Celestial/CelestialLayout'
+import RetroLayout from '@/components/Retro/RetroLayout'
+import { Window } from '@/components/Retro/win95'
 import {
   AlertTriangle,
   ExternalLink,
@@ -16,42 +17,26 @@ import {
   Users,
 } from 'lucide-react'
 
-const SectionCard = ({
-  children,
-  className = '',
-}: {
-  children: ReactNode
-  className?: string
-}) => (
-  <div
-    className={`glass-card rounded-2xl p-6 sm:p-8 border border-border/60 ${className}`}
-  >
-    {children}
-  </div>
-)
-
-const SectionHeading = ({
+const Section = ({
   id,
-  children,
+  title,
   icon: Icon,
+  children,
 }: {
   id: string
-  children: ReactNode
+  title: string
   icon?: React.ComponentType<{ className?: string }>
+  children: ReactNode
 }) => (
-  <h2 id={id} className="scroll-mt-24">
-    <a
-      href={`#${id}`}
-      className="group inline-flex items-center gap-3 text-2xl sm:text-3xl font-display font-bold text-foreground hover:text-primary transition-colors no-underline"
-    >
-      {Icon && (
-        <span className="p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors">
-          <Icon className="w-5 h-5" />
-        </span>
-      )}
-      {children}
-    </a>
-  </h2>
+  <Window
+    id={id}
+    title={title}
+    icon={Icon && <Icon className="h-4 w-4 shrink-0" />}
+    className="scroll-mt-24"
+    bodyClassName="win-sunken p-4 sm:p-6 [&>:first-child]:mt-0"
+  >
+    {children}
+  </Window>
 )
 
 const SubHeading = ({ id, children }: { id: string; children: ReactNode }) => (
@@ -75,7 +60,7 @@ const LinkText = ({
   external?: boolean
 }) => {
   const className =
-    'text-primary hover:text-accent transition-colors underline underline-offset-2'
+    'text-primary hover:text-foreground transition-colors underline underline-offset-2'
 
   if (external) {
     return (
@@ -118,15 +103,15 @@ const BulletItem = ({ children }: { children: ReactNode }) => (
 
 const Code = () => {
   return (
-    <CelestialLayout title="Code of Conduct">
+    <RetroLayout title="Code of Conduct">
       <div className="container mx-auto px-4 sm:px-6">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-display font-bold mb-6 opacity-0 animate-fade-in-up">
-            <span className="text-gradient">Code of</span> Conduct
+          <h1 className="osd-fringe text-4xl sm:text-5xl md:text-6xl font-display text-white mb-6 opacity-0 animate-fade-in-up">
+            Code of Conduct
           </h1>
           <p
-            className="text-lg text-muted-foreground opacity-0 animate-fade-in-up"
+            className="text-lg text-white opacity-0 animate-fade-in-up"
             style={{ animationDelay: '0.2s' }}
           >
             Our commitment to a safe, inclusive, and respectful environment for
@@ -140,10 +125,7 @@ const Code = () => {
           style={{ animationDelay: '0.3s' }}
         >
           {/* Overview */}
-          <SectionCard>
-            <SectionHeading id="overview" icon={Globe}>
-              Overview
-            </SectionHeading>
+          <Section id="overview" icon={Globe} title="Overview">
             <div className="mt-6 space-y-4 text-muted-foreground leading-relaxed">
               <p>
                 Welcome to DeerHacks, the University of Toronto Mississauga
@@ -167,13 +149,10 @@ const Code = () => {
                 Organizers will enforce this code throughout the event.
               </p>
             </div>
-          </SectionCard>
+          </Section>
 
           {/* Applicability */}
-          <SectionCard>
-            <SectionHeading id="applicability" icon={Users}>
-              Applicability
-            </SectionHeading>
+          <Section id="applicability" icon={Users} title="Applicability">
             <div className="mt-6 space-y-4 text-muted-foreground leading-relaxed">
               <BulletList>
                 <BulletItem>
@@ -223,14 +202,11 @@ const Code = () => {
                 </BulletItem>
               </BulletList>
             </div>
-          </SectionCard>
+          </Section>
 
           {/* Expected Behavior */}
-          <SectionCard>
-            <SectionHeading id="expected-behavior" icon={Heart}>
-              Expected Behavior
-            </SectionHeading>
-            <p className="mt-4 text-accent italic">
+          <Section id="expected-behavior" icon={Heart} title="Expected Behavior">
+            <p className="mt-4 text-primary italic">
               By embracing these behaviors, DeerHacks becomes more than just an
               event; it&apos;s a community where everyone can thrive, learn, and
               enjoy. Let&apos;s make this hackathon a memorable experience
@@ -285,7 +261,7 @@ const Code = () => {
                 <div
                   key={item.id}
                   id={item.id}
-                  className="p-4 rounded-xl bg-secondary/30 border border-border/40 scroll-mt-24"
+                  className="win-raised p-4 scroll-mt-24"
                 >
                   <div className="flex items-center gap-3 mb-3">
                     <item.icon className="w-5 h-5 text-primary" />
@@ -299,13 +275,10 @@ const Code = () => {
                 </div>
               ))}
             </div>
-          </SectionCard>
+          </Section>
 
           {/* Protected Grounds */}
-          <SectionCard>
-            <SectionHeading id="protected-grounds" icon={Shield}>
-              Protected Grounds
-            </SectionHeading>
+          <Section id="protected-grounds" icon={Shield} title="Protected Grounds">
             <p className="mt-4 text-muted-foreground">
               DeerHacks is dedicated to providing a safe and comfortable
               environment and harassment-free experience for everyone. No
@@ -331,19 +304,16 @@ const Code = () => {
               ].map((ground) => (
                 <div
                   key={ground}
-                  className="px-3 py-2 rounded-lg bg-secondary/40 text-sm text-muted-foreground text-center"
+                  className="win-raised px-3 py-2 text-sm text-muted-foreground text-center"
                 >
                   {ground}
                 </div>
               ))}
             </div>
-          </SectionCard>
+          </Section>
 
           {/* Prohibited Behavior */}
-          <SectionCard>
-            <SectionHeading id="prohibited-behavior" icon={AlertTriangle}>
-              Prohibited Behavior
-            </SectionHeading>
+          <Section id="prohibited-behavior" icon={AlertTriangle} title="Prohibited Behavior">
             <p className="mt-4 text-muted-foreground mb-6">
               Behavior that compromises the comfort or safety of DeerHacks
               participants is unacceptable. Advocating or encouraging any
@@ -417,13 +387,10 @@ const Code = () => {
                 </div>
               ))}
             </div>
-          </SectionCard>
+          </Section>
 
           {/* Reporting */}
-          <SectionCard>
-            <SectionHeading id="reporting-suspected-violations-or-concerns" icon={Mail}>
-              Reporting Violations
-            </SectionHeading>
+          <Section id="reporting-suspected-violations-or-concerns" icon={Mail} title="Reporting Violations">
 
             <div className="mt-6 space-y-6">
               <div id="procedure-of-reporting" className="scroll-mt-24">
@@ -478,13 +445,10 @@ const Code = () => {
                 </BulletList>
               </div>
             </div>
-          </SectionCard>
+          </Section>
 
           {/* Campus Safety */}
-          <SectionCard className="border-primary/30 bg-primary/5">
-            <SectionHeading id="campus-safety-and-emergency-line" icon={Phone}>
-              Campus Safety & Emergency
-            </SectionHeading>
+          <Section id="campus-safety-and-emergency-line" icon={Phone} title="Campus Safety & Emergency">
             <p className="mt-4 text-muted-foreground">
               During DeerHacks, if you face any emergency, immediate assistance
               is available through{' '}
@@ -497,14 +461,14 @@ const Code = () => {
             <div className="mt-6 flex flex-wrap gap-4">
               <a
                 href="tel:905-569-4333"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-destructive/20 text-destructive hover:bg-destructive/30 transition-colors font-medium no-underline"
+                className="win-btn flex items-center gap-2 px-4 py-2 font-medium no-underline"
               >
                 <Phone className="w-4 h-4" />
                 Emergency: 905-569-4333
               </a>
               <a
                 href="tel:905-828-5200"
-                className="flex items-center gap-2 px-4 py-2 rounded-lg bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors font-medium no-underline"
+                className="win-btn flex items-center gap-2 px-4 py-2 font-medium no-underline"
               >
                 <Phone className="w-4 h-4" />
                 General: 905-828-5200
@@ -516,13 +480,10 @@ const Code = () => {
               911. Once you have contacted emergency services, inform Campus
               Safety as well.
             </p>
-          </SectionCard>
+          </Section>
 
           {/* MLH */}
-          <SectionCard>
-            <SectionHeading id="major-league-hacking" icon={ExternalLink}>
-              Major League Hacking (MLH)
-            </SectionHeading>
+          <Section id="major-league-hacking" icon={ExternalLink} title="Major League Hacking (MLH)">
             <p className="mt-4 text-muted-foreground">
               DeerHacks is an MLH member event. As part of our partnership, the{' '}
               <LinkText
@@ -533,23 +494,19 @@ const Code = () => {
               </LinkText>{' '}
               applies to all DeerHacks attendees.
             </p>
-          </SectionCard>
+          </Section>
 
           {/* Changes & Contact */}
           <div className="grid gap-8 sm:grid-cols-2">
-            <SectionCard>
-              <SectionHeading id="changes-to-code-of-conduct">
-                Changes to Code
-              </SectionHeading>
+            <Section id="changes-to-code-of-conduct" title="Changes to Code">
               <p className="mt-4 text-muted-foreground text-sm">
                 We reserve the right to modify this Code of Conduct. Review this
                 page periodically for changes. By continuing to participate
                 after changes are published, you agree to the updated Code.
               </p>
-            </SectionCard>
+            </Section>
 
-            <SectionCard>
-              <SectionHeading id="contact-information">Contact</SectionHeading>
+            <Section id="contact-information" title="Contact">
               <p className="mt-4 text-muted-foreground text-sm">
                 For suggestions or questions about the Code of Conduct, contact
                 us at{' '}
@@ -558,7 +515,7 @@ const Code = () => {
                 </LinkText>
                 .
               </p>
-            </SectionCard>
+            </Section>
           </div>
 
           {/* Last modified */}
@@ -567,7 +524,7 @@ const Code = () => {
           </p>
         </div>
       </div>
-    </CelestialLayout>
+    </RetroLayout>
   )
 }
 

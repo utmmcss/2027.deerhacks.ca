@@ -20,3 +20,17 @@ export type LeaderboardResp = {
   // null for staff, who are never ranked
   me?: LeaderboardMe | null
 }
+
+export type RecentClaim = {
+  username: string
+  avatar_url: string
+  event_title: string
+  points: number
+  at: string
+}
+
+export type LeaderboardRecentResp = {
+  visible: boolean
+  updated_at?: string
+  recent?: RecentClaim[]
+}

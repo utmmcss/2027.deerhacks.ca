@@ -8,7 +8,7 @@ const FullPageSpinner = () => {
     <Container
       maxWidth={false}
       sx={{
-        height: '100vh',
+        height: 'var(--screen-h)',
         background: theme.palette.background.default,
         position: 'fixed',
         top: 0,

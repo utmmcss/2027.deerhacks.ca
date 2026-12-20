@@ -5,6 +5,8 @@ import Script from 'next/script'
 import CssBaseline from '@mui/material/CssBaseline'
 import { StyledEngineProvider, ThemeProvider } from '@mui/material/styles'
 
+import MonitorHost from '@/components/Monitor/MonitorHost'
+import { RETRO_PAGES } from '@/components/Retro/content'
 import Footer from '@/components/Shared/Footer'
 import Toast from '@/components/Shared/Toast'
 import { APIProvider } from '@/contexts/API'
@@ -12,22 +14,19 @@ import { AuthProvider } from '@/contexts/Auth'
 import { FeatureToggleProvider } from '@/contexts/FeatureToggle'
 import { ToastProvider } from '@/contexts/Toast'
 import theme from '@/styles/theme'
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 
 import '../styles/global.css'
+import '../styles/monitor.css'
+import '../styles/retro.css'
 
 import '../types/extensions'
 
 /**
  * https://nextjs.org/docs/pages/building-your-application/routing/custom-app
  */
-// Pages that use the Celestial theme and have their own footer
-const celestialPages = ['/', '/schedule', '/gallery', '/code', '/privacy']
-
 export default function MyApp({ Component, pageProps }: AppProps) {
   const router = useRouter()
-  const isCelestialPage = celestialPages.includes(router.pathname)
-  const showSharedFooter = !isCelestialPage
+  const showSharedFooter = !RETRO_PAGES.includes(router.pathname)
 
   return (
     <APIProvider>
@@ -55,16 +54,17 @@ export default function MyApp({ Component, pageProps }: AppProps) {
             <ToastProvider>
               <FeatureToggleProvider>
                 <AuthProvider>
-                  <Component {...pageProps} />
-                  {showSharedFooter && <Footer />}
-                  <Toast />
+                  <MonitorHost>
+                    <Component {...pageProps} />
+                    {showSharedFooter && <Footer />}
+                    <Toast />
+                  </MonitorHost>
                 </AuthProvider>
               </FeatureToggleProvider>
             </ToastProvider>
           </CssBaseline>
         </ThemeProvider>
       </StyledEngineProvider>
-      <ReactQueryDevtools />
     </APIProvider>
   )
 }

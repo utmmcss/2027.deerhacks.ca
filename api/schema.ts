@@ -18,7 +18,7 @@ import {
 } from '@/types/Application'
 import { EmailSendReq, EmailSendResp, EmailVerifyReq, EmailVerifyResp } from '@/types/Email'
 import { EventListResp, eventListStatic } from '@/types/Event'
-import { LeaderboardResp } from '@/types/Leaderboard'
+import { LeaderboardRecentResp, LeaderboardResp } from '@/types/Leaderboard'
 import { ConnectProfileResp, ConnectResp } from '@/types/Networking'
 import { PhotoListResp, photoListStatic } from '@/types/Photo'
 import { CheckInQRResp, QRCheckInReq, QRCheckInResp, QRUserGetParams } from '@/types/QRCode'
@@ -157,6 +157,10 @@ const leaderboard = (customFetch: CustomFetch) =>
     leaderboardGet: async () => {
       const res = await customFetch('GET', 'DH_BE', '/leaderboard')
       return res.data as LeaderboardResp
+    },
+    leaderboardRecentGet: async () => {
+      const res = await customFetch('GET', 'DH_BE', '/leaderboard/recent')
+      return res.data as LeaderboardRecentResp
     },
   } as const)
 

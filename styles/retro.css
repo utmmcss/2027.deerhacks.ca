@@ -1,0 +1,584 @@
+/* Windows XP "Luna" desktop on pure black for the public pages. Root tokens stay light-on-dark
+   for text sitting on the desktop; .win-window/.win-raised/.win-sunken re-point them to
+   black-on-beige so token classes (text-foreground, text-primary, ...) read inside windows. */
+.retro-theme {
+  --navy-rgb: 185 164 255;
+  --background: 0 0% 0%;
+  --foreground: 255 50% 92%;
+  --card: 251 21% 10%;
+  --card-foreground: 255 50% 92%;
+  --popover: 251 21% 10%;
+  --popover-foreground: 255 50% 92%;
+  --primary: 254 100% 82%;
+  --primary-foreground: 0 0% 0%;
+  --secondary: 251 21% 10%;
+  --secondary-foreground: 255 50% 92%;
+  --muted: 251 21% 10%;
+  --muted-foreground: 252 15% 66%;
+  --accent: 186 100% 50%;
+  --accent-foreground: 0 0% 0%;
+  --border: 249 21% 25%;
+  --input: 249 21% 25%;
+  --ring: 186 100% 50%;
+  --destructive: 347 100% 71%;
+  --destructive-foreground: 0 0% 0%;
+  --radius: 0;
+  --xp-blue: #0b5bd3;
+
+  background-color: #000;
+  color: #e6e1f5;
+  font-family: Tahoma, 'Segoe UI', Verdana, sans-serif;
+}
+
+:where(.retro-theme, .retro-theme *) {
+  border: 0 solid;
+  border-color: hsl(var(--border));
+}
+
+.retro-theme h1,
+.retro-theme h2,
+.retro-theme h3,
+.retro-theme h4,
+.retro-theme h5,
+.retro-theme h6,
+.retro-theme .font-display {
+  font-family: 'VT323', monospace;
+  font-weight: 400;
+}
+
+/* XP surfaces: beige panels, black text, XP-blue links. */
+.retro-theme .win-window,
+.retro-theme .win-raised,
+.retro-theme .win-sunken {
+  --navy-rgb: 11 91 211;
+  --foreground: 0 0% 0%;
+  --card-foreground: 0 0% 0%;
+  --primary: 218 90% 43%;
+  --muted-foreground: 0 0% 20%;
+  --muted: 52 30% 86%;
+  --card: 52 30% 90%;
+  --border: 40 10% 60%;
+  --input: 40 10% 60%;
+  --destructive: 350 100% 35%;
+  color: #000;
+}
+
+.retro-theme .win-window a:not(.win-btn):not(.retro-start-item) {
+  color: var(--xp-blue);
+}
+
+.retro-theme .win-raised {
+  background-color: #ece9d8;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #fff, 0 0 0 1px #aca899;
+}
+
+.retro-theme .win-sunken {
+  background-color: #f5f4ea;
+  box-shadow: inset 1px 1px #aca899, inset -1px -1px #fff;
+}
+
+.retro-theme .win-window {
+  position: relative;
+  background-color: #ece9d8;
+  padding: 0 3px 3px;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 0 0 1px #0831d9, 3px 3px 0 rgb(0 0 0 / 0.35);
+  /* The 3px frame is the window's own blue background. */
+  border: 0;
+  background-image: linear-gradient(#0058e6, #0058e6);
+  background-size: 100% 100%;
+}
+
+/* Body keeps the beige; the window background above only shows as the 3px blue frame. */
+.retro-theme .win-window > :not(.win-titlebar):not(.retro-spec) {
+  background-color: #ece9d8;
+}
+
+.retro-theme .win-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  margin: 0 -3px;
+  padding: 3px 5px 3px 7px;
+  border-radius: 7px 7px 0 0;
+  background: linear-gradient(
+    to bottom,
+    #3d95ff 0%,
+    #0a5fd8 8%,
+    #0058e6 40%,
+    #0a5fd8 88%,
+    #0049c0 100%
+  );
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  text-shadow: 1px 1px 0 rgb(0 0 40 / 0.6);
+}
+
+.retro-theme .win-titlebar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 21px;
+  height: 21px;
+  padding: 0;
+  border: 1px solid #fff;
+  border-radius: 3px;
+  background: linear-gradient(135deg, #5b9bff, #1c5fe0 60%, #1450c8);
+  color: #fff;
+  text-shadow: none;
+}
+
+.retro-theme .win-titlebar-btn:last-child {
+  background: linear-gradient(135deg, #f08a6a, #e04a2a 60%, #c23a1a);
+}
+
+.retro-theme .win-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 75px;
+  padding: 4px 12px;
+  border: 1px solid #003c74;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #fff, #ece9d8 85%, #d6d0c0);
+  color: #000;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.retro-theme .win-btn:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 2px #f9b94a, inset 0 0 0 3px #f6932a;
+}
+
+.retro-theme .win-btn:active:not(:disabled) {
+  background: linear-gradient(to bottom, #d6d0c0, #ece9d8);
+  box-shadow: inset 1px 1px 2px rgb(0 0 0 / 0.3);
+}
+
+.retro-theme .win-btn:focus-visible {
+  outline: 2px solid #0b5bd3;
+  outline-offset: 1px;
+  box-shadow: inset 0 0 0 2px #7ab0ff;
+}
+
+.retro-theme .win-btn:disabled {
+  color: #8a8778;
+  border-color: #aca899;
+  cursor: default;
+}
+
+.retro-theme .win-field {
+  background-color: #fff;
+  color: #000;
+  font: inherit;
+  border: 1px solid #7f9db9;
+  border-radius: 0;
+  padding: 3px 4px;
+}
+
+.retro-theme .win-field::placeholder {
+  color: #808080;
+}
+
+.retro-theme .win-field:focus-visible {
+  outline: 2px solid #0b5bd3;
+  outline-offset: 0;
+}
+
+/* Red/cyan fringing; large headings only. */
+.retro-theme .osd-fringe {
+  text-shadow:
+    -2px 0 rgb(255 42 42 / 0.6),
+    2px 0 rgb(0 229 255 / 0.6);
+}
+
+.retro-theme ::selection {
+  background: #316ac5;
+  color: #fff;
+}
+
+/* Nothing moves beyond simple fades. */
+@media (prefers-reduced-motion: reduce) {
+  .retro-theme *,
+  .retro-theme *::before,
+  .retro-theme *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------- shell: taskbar, Start menu ---------- */
+.retro-theme {
+  --taskbar-h: 40px;
+}
+
+.retro-theme .retro-taskbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--taskbar-h);
+  padding: 0 4px 0 0;
+  font-size: 14px;
+  color: #fff;
+  border-radius: 0;
+  background: linear-gradient(to bottom, #3c82f0 0%, #245edb 10%, #245edb 85%, #1941a5 100%);
+  box-shadow: inset 0 1px #6ea0f5;
+}
+
+/* Green XP start button, rounded on the right. */
+.retro-theme .retro-taskbar .win-btn {
+  align-self: stretch;
+  min-width: 0;
+  padding: 0 18px 0 10px;
+  border: 0;
+  border-radius: 0 14px 14px 0;
+  background: linear-gradient(to bottom, #5cb85c 0%, #3c9a3c 50%, #2f8a2f 100%);
+  color: #fff;
+  font-size: 20px;
+  font-style: italic;
+  text-transform: lowercase;
+  text-shadow: 1px 1px 2px rgb(0 0 0 / 0.6);
+  box-shadow: inset 0 1px #8fdc8f, 2px 0 3px rgb(0 0 0 / 0.4);
+}
+
+.retro-theme .retro-taskbar .win-btn:hover {
+  filter: brightness(1.1);
+}
+
+.retro-theme .retro-taskbar .win-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+.retro-theme .retro-taskbar .win-sunken {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  border-radius: 0;
+  background: linear-gradient(to bottom, #0c7ae8, #0f8ff0 50%, #0a6fd0);
+  color: #fff;
+  box-shadow: inset 1px 0 #0a4cb0;
+}
+
+.retro-theme .retro-start-menu {
+  position: absolute;
+  left: 0;
+  bottom: var(--taskbar-h);
+  display: flex;
+  width: 240px;
+  max-width: 100vw;
+  padding: 0;
+  border-radius: 8px 8px 0 0;
+  background: #fff;
+  box-shadow: 0 0 0 2px #245edb, 3px 0 6px rgb(0 0 0 / 0.5);
+  overflow: hidden;
+}
+
+.retro-theme .retro-start-strip {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  width: 28px;
+  background: linear-gradient(to top, #1941a5, #3c82f0);
+  color: #fff;
+  font-family: 'VT323', monospace;
+  font-size: 24px;
+  line-height: 28px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.retro-theme .retro-start-strip span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  padding: 6px 0;
+}
+
+.retro-theme .retro-start-item {
+  display: block;
+  padding: 8px 16px;
+  color: #000;
+  text-decoration: none;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.retro-theme .retro-start-item:hover,
+.retro-theme .retro-start-item:focus-visible {
+  background: #316ac5;
+  color: #fff;
+  outline: none;
+}
+
+.retro-theme .retro-start-sep {
+  margin: 2px 4px;
+  border: 0;
+  border-top: 1px solid #d6d0c0;
+}
+
+/* Window titles may be h1-h6/p; keep them plain title-bar text. */
+.retro-theme .win-titlebar > :is(h1, h2, h3, h4, h5, h6, p) {
+  margin: 0;
+  font-family: inherit;
+  font-weight: 700;
+}
+
+/* Photocopy look for event photos: harsh black-and-white, then a lavender "paper" tint and
+   halftone dots multiplied on top. Inset 3px matches the sunken frame's bevel. */
+.retro-theme .retro-photocopy img {
+  filter: grayscale(1) contrast(1.8) brightness(1.1);
+}
+
+.retro-theme .retro-photocopy::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, rgb(0 0 0 / 0.5) 0.8px, transparent 1.3px) 0 0 / 4px 4px,
+    #b9a4ff;
+  mix-blend-mode: multiply;
+}
+
+/* ---------- zine collage ---------- */
+/* Pieces pasted down like a flyer: alternate tilt and offset, slight overlap, tape on top.
+   Phones get a smaller tilt and no offset so text stays readable and nothing leaves the screen. */
+.retro-theme .retro-collage > * {
+  position: relative;
+  transform: rotate(-0.6deg);
+}
+
+.retro-theme .retro-collage > :nth-child(even) {
+  transform: rotate(0.6deg);
+}
+
+@media (min-width: 640px) {
+  .retro-theme .retro-collage > * {
+    transform: translateX(-4%) rotate(-1.2deg);
+  }
+
+  .retro-theme .retro-collage > :nth-child(even) {
+    transform: translateX(5%) rotate(1.4deg);
+  }
+
+  .retro-theme .retro-collage > * + * {
+    margin-top: -2.5rem;
+  }
+}
+
+/* Tape strip across each piece's top edge. */
+.retro-theme .retro-collage > *::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -10px;
+  left: 50%;
+  width: 96px;
+  height: 22px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: rgb(185 164 255 / 0.35);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  pointer-events: none;
+}
+
+/* On the home page the pieces are padded wrappers (py-4) around the window, so drop the tape
+   onto the window's top edge instead of floating above it. */
+.retro-theme .retro-collage > :not(.win-window)::before {
+  top: 6px;
+}
+
+.retro-theme .retro-collage > :nth-child(even)::before {
+  left: 30%;
+  transform: translateX(-50%) rotate(4deg);
+  background: rgb(0 229 255 / 0.3);
+}
+
+/* Flyer stickers. Decorative: always aria-hidden in markup. */
+.retro-theme .retro-sticker {
+  position: absolute;
+  z-index: 2;
+  padding: 4px 10px;
+  font-family: 'VT323', monospace;
+  font-size: 22px;
+  line-height: 1;
+  color: #000;
+  white-space: nowrap;
+  background: #00e5ff;
+  box-shadow: 2px 2px 0 #000;
+  transform: rotate(8deg);
+  pointer-events: none;
+}
+
+.retro-theme .retro-sticker-lavender {
+  background: #b9a4ff;
+  transform: rotate(-6deg);
+}
+
+/* ---------- Y2K chrome ---------- */
+/* Wide futuristic display face with a lavender-tinted chrome fill. The red/cyan fringe is a
+   drop-shadow filter here because text-shadow would paint over a background-clip:text fill. */
+.retro-theme .retro-chrome {
+  font-family: 'Michroma', 'VT323', sans-serif;
+  font-size: clamp(1.5rem, 6.5vw, 3.25rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  background: linear-gradient(
+    180deg,
+    #ffffff 0%,
+    #d9d4ef 38%,
+    #4a4466 50%,
+    #b9a4ff 53%,
+    #f4f2ff 72%,
+    #8a86a0 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(-2px 0 rgb(255 42 42 / 0.55)) drop-shadow(2px 0 rgb(0 229 255 / 0.55));
+}
+
+/* Chrome CD stuck to the collage. Decorative: aria-hidden in markup. */
+.retro-theme .retro-cd {
+  position: absolute;
+  z-index: 2;
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #07060b 0 9%, #c9c4dd 9.5% 15%, transparent 15.5%),
+    conic-gradient(#e8e8f0, #b9a4ff, #00e5ff, #f4f2ff, #ffd6f5, #c0c0d0, #e8e8f0);
+  box-shadow:
+    0 0 0 1px #5a5378,
+    3px 4px 0 rgb(0 0 0 / 0.5);
+  animation: retro-spin 6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes retro-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retro-theme .retro-cd { animation: none; }
+}
+
+/* Tiny spec label with a barcode, sitting above a window's top-right corner. Decorative. */
+.retro-theme .retro-spec {
+  position: absolute;
+  top: -18px;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 10px/1 ui-monospace, Consolas, monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: rgb(230 225 245 / 0.55);
+  pointer-events: none;
+}
+
+.retro-theme .retro-spec::before {
+  content: '';
+  width: 36px;
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    currentColor 0 1px,
+    transparent 1px 3px,
+    currentColor 3px 5px,
+    transparent 5px 6px
+  );
+}
+
+/* Crop marks: a border masked down to its four corners, just outside the photo. */
+.retro-theme .retro-photocopy::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 1px solid rgb(230 225 245 / 0.6);
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#000 0 0) top left / 10px 10px no-repeat,
+    linear-gradient(#000 0 0) top right / 10px 10px no-repeat,
+    linear-gradient(#000 0 0) bottom left / 10px 10px no-repeat,
+    linear-gradient(#000 0 0) bottom right / 10px 10px no-repeat;
+  mask:
+    linear-gradient(#000 0 0) top left / 10px 10px no-repeat,
+    linear-gradient(#000 0 0) top right / 10px 10px no-repeat,
+    linear-gradient(#000 0 0) bottom left / 10px 10px no-repeat,
+    linear-gradient(#000 0 0) bottom right / 10px 10px no-repeat;
+}
+
+/* Every other photo gets a cobalt duotone instead of lavender. */
+.retro-theme figure:nth-child(even) > .retro-photocopy::after {
+  background-color: #5b8cff;
+}
+
+/* Chrome strands bursting from the hero's top-right, past the window edge and over the pixel
+   scene; kept above the headline so text stays clear. */
+.retro-theme .retro-strands {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: -18%;
+  width: 85%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgb(185 164 255 / 0.35));
+  /* Matches the burst origin (175, 55) in the 220x140 viewBox. */
+  transform-origin: 80% 39%;
+  animation: retro-sway 14s ease-in-out infinite alternate;
+}
+
+@keyframes retro-sway {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .retro-theme .retro-strands { animation: none; }
+}
+
+/* Home hero art motion: petals drift, glints twinkle. Static under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes home-art-drift {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(1.2%, 1.8%) rotate(1.5deg); }
+  }
+  @keyframes home-art-twinkle {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+  .retro-theme .home-art-petal { animation: home-art-drift 9s ease-in-out infinite; }
+  .retro-theme .home-art-petal-2 { animation-duration: 11s; animation-delay: -2s; }
+  .retro-theme .home-art-petal-3 { animation-duration: 13s; animation-delay: -5s; }
+  .retro-theme .home-art-petal-4 { animation-duration: 10s; animation-delay: -7s; }
+  .retro-theme .home-art-petal-5 { animation-duration: 14s; animation-delay: -3s; }
+  .retro-theme .home-art-petal-6 { animation-duration: 12s; animation-delay: -9s; }
+  .retro-theme .home-art-glint { animation: home-art-twinkle 3.5s ease-in-out infinite; }
+  .retro-theme .home-art-pixels { animation: home-art-twinkle 5s steps(4) infinite; }
+}
+
+/* Home desktop icons (md+): left column by --i; Past DeerHacks renders in the centre block instead. */
+@media (min-width: 768px) {
+  .retro-theme nav[aria-label="Desktop"] > a { left: 1.5rem; top: calc(1.5rem + var(--i) * 6rem); }
+  .retro-theme nav[aria-label="Desktop"] > a[href$="#past"] { display: none; }
+}

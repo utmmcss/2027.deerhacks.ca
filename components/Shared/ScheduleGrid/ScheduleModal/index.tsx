@@ -53,26 +53,41 @@ const ScheduleModal = (props: Props) => {
             label={hostNames[event.attributes.host] ?? event.attributes.host}
             sx={{
               fontWeight: 400,
-              color: 'text.secondary',
+              color: '#000',
+              borderRadius: 0,
+              backgroundColor: '#C0C0C0',
             }}
           />
           <Chip
             label={event.attributes.type.capitalize()}
             sx={{
               fontWeight: 400,
-              color: 'text.secondary',
+              color: '#000',
+              borderRadius: 0,
+              backgroundColor: '#C0C0C0',
             }}
           />
         </Grid>
       }
       onClose={onClose}
+      iconButtonSX={{ color: '#fff', top: 4, right: 6 }}
       PaperProps={{
         sx: {
           m: '1rem',
           maxHeight: 'calc(100% - 2rem)',
           width: 'calc(100% - 2rem)',
-          backgroundImage:
-            'radial-gradient(circle closest-corner at 62% 60%, rgba(52, 139, 209, 0.3), rgba(255, 255, 255, 0)), radial-gradient(circle farthest-side at 75% 16%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 35%), radial-gradient(circle closest-corner at 32% 38%, rgba(87, 65, 174, 0.2), rgba(255, 255, 255, 0) 76%), radial-gradient(circle farthest-side at 69% 81%, rgba(255, 0, 48, 0.1), rgba(255, 255, 255, 0) 76%), linear-gradient(rgb(32, 33, 36), rgb(32, 33, 36))',
+          borderRadius: 0,
+          backgroundColor: '#C0C0C0',
+          padding: '3px',
+          boxShadow:
+            'inset -1px -1px #000, inset 1px 1px #dfdfdf, inset -2px -2px #808080, inset 2px 2px #fff',
+          // Win95 window: navy gradient title bar over a grey body.
+          '& .MuiDialogTitle-root': {
+            background: 'linear-gradient(to right, #000080, #1084D0)',
+            color: '#fff',
+            padding: '4px 48px 4px 8px',
+          },
+          '& .MuiDialogContent-root': { color: '#000' },
         },
       }}
     >
@@ -107,7 +122,7 @@ const ScheduleModal = (props: Props) => {
           )}
         </Grid>
         <WavyDivider />
-        <Typography whiteSpace="pre-line">{event.attributes.description}</Typography>
+        <Typography whiteSpace="pre-line" sx={{ color: "#000" }}>{event.attributes.description}</Typography>
       </Grid>
     </Modal>
   )

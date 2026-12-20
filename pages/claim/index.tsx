@@ -172,7 +172,7 @@ const ClaimPage = () => {
       <Container
         maxWidth={false}
         sx={{
-          minHeight: '100vh',
+          minHeight: 'var(--screen-h)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',

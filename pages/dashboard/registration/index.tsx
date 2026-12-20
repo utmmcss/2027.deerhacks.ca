@@ -21,6 +21,7 @@ import OpenEndedResponsesForm from '@/components/Dashboard/RegistrationForms/Ope
 import RegistrationDrawer from '@/components/Dashboard/RegistrationForms/RegistrationDrawer'
 import RegistrationStepper from '@/components/Dashboard/RegistrationForms/RegistrationStepper'
 import FormReview from '@/components/Dashboard/RegistrationForms/Review'
+import { useScreen } from '@/components/Monitor/ScreenContext'
 import ApplicationsPaused from '@/components/Shared/ApplicationsPaused'
 import BackButton from '@/components/Shared/BackButton'
 import FullPageLoader from '@/components/Shared/FullPageLoader'
@@ -63,6 +64,7 @@ const Registration = (props: Props) => {
 
   const router = useRouter()
   const { setToast } = useToast()
+  const { scroller } = useScreen()
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
 
   const [application, setApplication] = useState(savedApplication)
@@ -139,7 +141,7 @@ const Registration = (props: Props) => {
               })
           })
         } else {
-          scrollToTop()
+          scrollToTop(scroller)
           setToast({
             type: 'success',
             message: 'Your application was submitted successfully!',
@@ -212,13 +214,13 @@ const Registration = (props: Props) => {
       formSections[closedStep].form.trigger()
     }
     setActiveStep((step) => step + 1)
-    scrollToTop()
+    scrollToTop(scroller)
     setApplication(newApp)
   }
 
   const handleAccordionChange = (i: number) => {
     saveForm()
-    scrollToTop()
+    scrollToTop(scroller)
     setActiveStep(i)
   }
 
@@ -448,7 +450,7 @@ const RegistrationLoader = () => {
       ) : (
         <Fade in timeout={1000}>
           <Container
-            sx={{ minHeight: '100vh', flexDirection: 'column', justifyContent: 'space-between' }}
+            sx={{ minHeight: 'var(--screen-h)', flexDirection: 'column', justifyContent: 'space-between' }}
           >
             <BackButton navbar text="Dashboard" href="/dashboard" />
             <Typography
@@ -490,8 +492,9 @@ const RegistrationLoader = () => {
   )
 }
 
-const scrollToTop = () => {
-  window.scrollTo({ top: 0, left: 0, behavior: 'smooth' })
+// Inside the monitor the page scrolls in the screen, not the window.
+const scrollToTop = (scroller: HTMLElement | null) => {
+  ;(scroller ?? window).scrollTo({ top: 0, left: 0, behavior: 'smooth' })
 }
 
 export default RegistrationLoader

@@ -12,6 +12,7 @@ import Typography from '@mui/material/Typography'
 
 import { APIError } from '@/api/types'
 import ModalScanner, { ScannerModalContext } from '@/components/Dashboard/ModalScanner'
+import { useScreen } from '@/components/Monitor/ScreenContext'
 import BackButton from '@/components/Shared/BackButton'
 import FullPageSpinner from '@/components/Shared/FullPageSpinner'
 import { useAuth } from '@/contexts/Auth'
@@ -40,6 +41,9 @@ const QRCodeScanner = () => {
   const { mutate: qrUserGet, isLoading: qrUserLoading } = useQRUserGet()
 
   const enableScanner = !openResult && !qrCheckInLoading && !qrUserLoading
+  // The camera (and its permission prompt) only runs while the monitor screen is on.
+  const { active, scene } = useScreen()
+  const cameraOn = !active || scene === 'scene2'
   const allowedStatuses = ['admin', 'moderator', 'volunteer']
 
   const handleChangeContext = (event: SelectChangeEvent) => {
@@ -107,30 +111,32 @@ const QRCodeScanner = () => {
         <>
           <Fade in timeout={1000}>
             <Container
-              sx={{ minHeight: '100vh', flexDirection: 'column', justifyContent: 'start' }}
+              sx={{ minHeight: 'var(--screen-h)', flexDirection: 'column', justifyContent: 'start' }}
             >
               <BackButton navbar text="Dashboard" href="/dashboard" />
               <Typography variant="h1">QR Scanner</Typography>
               <Container maxWidth="xs" sx={{ p: '0 !important', flexDirection: 'column' }}>
                 <Container sx={{ p: '0 !important' }}>
-                  <QrScanner
-                    stopDecoding={!context || !enableScanner}
-                    onDecode={(qrId) => {
-                      if (!context || !enableScanner) return
-                      if (context === 'registration') {
-                        handleRegistration(qrId)
-                      } else {
-                        handleCheckIn(qrId)
+                  {cameraOn && (
+                    <QrScanner
+                      stopDecoding={!context || !enableScanner}
+                      onDecode={(qrId) => {
+                        if (!context || !enableScanner) return
+                        if (context === 'registration') {
+                          handleRegistration(qrId)
+                        } else {
+                          handleCheckIn(qrId)
+                        }
+                      }}
+                      onError={(error) =>
+                        setToast({
+                          type: 'error',
+                          message: error?.message,
+                        })
                       }
-                    }}
-                    onError={(error) =>
-                      setToast({
-                        type: 'error',
-                        message: error?.message,
-                      })
-                    }
-                    containerStyle={{ borderRadius: '1rem' }}
-                  />
+                      containerStyle={{ borderRadius: '1rem' }}
+                    />
+                  )}
                   <Fade in={!enableScanner}>
                     <CircularProgress sx={{ position: 'absolute' }} />
                   </Fade>

@@ -1,20 +1,11 @@
-import Head from 'next/head'
-
-import UnderConstruction from '@/components/Celestial/UnderConstruction'
+import ComingSoon from '@/components/Retro/ComingSoon'
+import RetroHome from '@/components/Retro/RetroHome'
+import { useFeatureToggle } from '@/contexts/FeatureToggle'
 
 const Index = () => {
-  return (
-    <>
-      <Head>
-        <title>DeerHacks 2027 | Coming Soon</title>
-        <meta
-          name="description"
-          content="DeerHacks 2027 is under construction. Follow us for dates, applications, and sneak peeks."
-        />
-      </Head>
-      <UnderConstruction />
-    </>
-  )
+  const { toggles } = useFeatureToggle()
+
+  return toggles.fullHome ? <RetroHome /> : <ComingSoon />
 }
 
 export default Index

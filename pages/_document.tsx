@@ -1,5 +1,7 @@
 import { Head, Html, Main, NextScript } from 'next/document'
 
+import { BARE_ROUTES, firstPaintScript } from '@/components/Monitor/entry'
+
 /**
  * https://nextjs.org/docs/pages/building-your-application/routing/custom-document
  */
@@ -35,6 +37,8 @@ export default function Document() {
         <link rel="preconnect" href="https://www.google-analytics.com" />
       </Head>
       <body>
+        {/* Before first paint: hide the page behind the monitor, or mark a login popup as bare. */}
+        <script dangerouslySetInnerHTML={{ __html: firstPaintScript(BARE_ROUTES) }} />
         <Main />
         <NextScript />
       </body>

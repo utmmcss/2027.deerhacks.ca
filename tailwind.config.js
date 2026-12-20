@@ -15,7 +15,10 @@ module.exports = {
     extend: {
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
-        display: ['Space Grotesk', 'sans-serif'],
+        display: ['Fraunces', 'serif'],
+        serif: ['Fraunces', 'serif'],
+        osd: ['VT323', 'monospace'],
+        win: ['Tahoma', 'Verdana', 'Segoe UI', 'sans-serif'],
       },
       colors: {
         border: 'hsl(var(--border))',
@@ -51,17 +54,7 @@ module.exports = {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
-        star: {
-          white: 'hsl(var(--star-white))',
-          glow: 'hsl(var(--star-glow))',
-        },
-        constellation: {
-          gold: 'hsl(var(--constellation-gold))',
-        },
-        space: {
-          deep: 'hsl(var(--deep-space))',
-          nebula: 'hsl(var(--nebula-purple))',
-        },
+        navy: 'rgb(var(--navy-rgb) / <alpha-value>)',
       },
       borderRadius: {
         lg: 'var(--radius)',

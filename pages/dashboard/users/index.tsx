@@ -552,7 +552,7 @@ const UsersTableLoader = () => {
         <Fade in timeout={1000}>
           <Container
             maxWidth={fullWidth ? false : 'lg'}
-            sx={{ minHeight: '100vh', flexDirection: 'column', justifyContent: 'start' }}
+            sx={{ minHeight: 'var(--screen-h)', flexDirection: 'column', justifyContent: 'start' }}
           >
             <BackButton navbar text="Dashboard" href="/dashboard" />
             <Typography variant="h1">Users Table</Typography>

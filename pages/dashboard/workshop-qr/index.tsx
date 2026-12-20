@@ -15,9 +15,9 @@ import Select from '@mui/material/Select'
 import Switch from '@mui/material/Switch'
 import Typography from '@mui/material/Typography'
 
-import Starfield from '@/components/Celestial/Starfield'
 import FullPageSpinner from '@/components/Shared/FullPageSpinner'
 import Navbar from '@/components/Shared/Navbar'
+import Starfield from '@/components/Shared/Starfield'
 import { useAuth } from '@/contexts/Auth'
 import { useFeatureToggle } from '@/contexts/FeatureToggle'
 import { useAdminEventList } from '@/hooks/Admin/useAdminEventList'
@@ -63,12 +63,12 @@ const WorkshopQRPage = () => {
       <Head>
         <title>Workshop QR | DeerHacks Admin</title>
       </Head>
-      <Box component="main" sx={{ position: 'relative', minHeight: '100vh' }}>
+      <Box component="main" sx={{ position: 'relative', minHeight: 'var(--screen-h)' }}>
         <Starfield />
         <Container
           maxWidth="xl"
           sx={{
-            minHeight: '100vh',
+            minHeight: 'var(--screen-h)',
             flexDirection: 'column',
             py: '2rem',
             position: 'relative',

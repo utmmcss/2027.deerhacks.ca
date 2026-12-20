@@ -1,0 +1,339 @@
+/*
+ * Monitor shell. html[data-monitor] is "pending" (set before first paint, page hidden on black),
+ * "active" (the 3D stage runs and .monitor-page is the computer's screen), or absent (plain page:
+ * no JS, bare login window, fallback). Without the attribute nothing here applies.
+ */
+
+html[data-monitor] body {
+  background: #000;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html[data-monitor='pending'] .monitor-page {
+  visibility: hidden;
+}
+
+/* ---------- the screen ---------- */
+
+html[data-monitor='active'] .monitor-page {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  transform-origin: 0 0;
+  overflow: hidden;
+  visibility: hidden;
+  opacity: 0;
+  border-radius: 3px;
+  background: hsl(222, 47%, 5%);
+  backface-visibility: hidden;
+}
+
+html[data-monitor='active'] .monitor-scroll {
+  width: 100%;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+html[data-monitor='active'] .monitor-scroll:focus {
+  outline: none;
+}
+
+/* Pop-ups (MUI portals) render here, clipped to the screen and not scrolled with the page. */
+html[data-monitor='active'] #monitor-portal {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+html[data-monitor='active'] #monitor-portal > * {
+  pointer-events: auto;
+}
+
+/* ---------- the room ---------- */
+
+.monitor-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: #000;
+  overflow: hidden;
+}
+
+.stage-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* Scene 1 is explorable (drag / scroll / pinch); otherwise the canvas is just a picture. */
+.monitor-stage:not([data-scene='scene1']) .stage-canvas {
+  pointer-events: none;
+}
+
+/* Invisible, forgiving hit target over the physical power button. */
+.power-hit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.power-hit[hidden] {
+  display: none;
+}
+
+.power-hit:focus {
+  outline: none;
+}
+
+.power-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--ring, 20px);
+  height: var(--ring, 20px);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.power-hit:focus-visible .power-ring {
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.9),
+    0 0 0 5px rgba(63, 107, 78, 0.85);
+}
+
+/* Scene 2 frame: grows out of the 3D bezel's silhouette during the morph, then sits fully under the page. */
+.monitor-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  background: linear-gradient(180deg, #ebe8e0 0%, #dedad0 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.08);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.power-off {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 3;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.power-off[hidden] {
+  display: none;
+}
+
+.power-off-cap {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  background: linear-gradient(180deg, #d1cdc3, #e6e3db);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 2px 6px rgba(0, 0, 0, 0.55);
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.2s ease;
+}
+
+html:has(.retro-theme) .power-off {
+  display: none;
+}
+
+.power-off:hover .power-off-cap {
+  background: linear-gradient(180deg, #c7c3b8, #dcd8cf);
+}
+
+.power-off:active .power-off-cap {
+  transform: scale(0.92);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+
+.power-off:focus {
+  outline: none;
+}
+
+.power-off:focus-visible .power-off-cap {
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px rgba(63, 107, 78, 0.85);
+}
+
+/* ---------- boot screen: DeerHacks loading screen (power-on only; hex because it sits outside .retro-theme) ---------- */
+
+.boot-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 2147483000; /* above every in-page layer (sticky nav, toasts) */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  pointer-events: none;
+  /* opaque until the out delay, then fades away */
+  animation: boot-out var(--boot-out-dur) linear var(--boot-out-delay) both;
+}
+
+/* Shared with FullPageLoader (error/offline pages): same circuit traces and dot grid as the retro desktop. */
+.boot-screen,
+.dh-loader {
+  overflow: hidden;
+  background-color: #07060b;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%2300e5ff' stroke-opacity='.08' stroke-width='1.5'%3E%3Cpath d='M0 40h70l20 20h60l20-20h70M40 0v90l20 20v130M200 240v-70l-20-20H110M240 130h-40l-20 20'/%3E%3C/svg%3E"),
+    radial-gradient(rgb(230 225 245 / 0.12) 1px, transparent 1.4px);
+  background-size: 240px 240px, 24px 24px;
+  background-position: center;
+  color: #e6e1f5;
+}
+
+/* Keep the loader's content above the grain. */
+.dh-loader > * {
+  position: relative;
+}
+
+/* Film grain, as .retro-overlay-grain. */
+.boot-grain {
+  position: absolute;
+  inset: -16px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+  opacity: 0.14;
+  pointer-events: none;
+  animation: boot-grain 0.5s steps(1) infinite;
+}
+
+.boot-logo {
+  position: relative;
+  width: clamp(96px, 22vmin, 176px);
+  height: auto;
+  filter: drop-shadow(0 0 18px rgb(0 229 255 / 0.35));
+}
+
+/* Michroma chrome, as .retro-chrome; drop-shadow fringe because text-shadow would paint over the clip. */
+.boot-title {
+  position: relative;
+  margin: 0;
+  font-family: 'Michroma', 'VT323', sans-serif;
+  font-size: clamp(22px, 6vw, 44px);
+  letter-spacing: 0.08em;
+  background: linear-gradient(
+    180deg,
+    #fff 0%,
+    #d9d4ef 38%,
+    #4a4466 50%,
+    #b9a4ff 53%,
+    #f4f2ff 72%,
+    #8a86a0 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(-2px 0 rgb(255 42 42 / 0.55)) drop-shadow(2px 0 rgb(0 229 255 / 0.55));
+}
+
+.boot-text {
+  position: relative;
+  margin: 0;
+  font-family: 'VT323', monospace;
+  font-size: clamp(18px, 3vw, 24px);
+  letter-spacing: 0.25em;
+  color: #00e5ff;
+}
+
+.boot-bar {
+  position: relative;
+  display: var(--boot-bar-display);
+  width: min(280px, 70%);
+  height: 14px;
+  padding: 2px;
+  border: 1px solid #b9a4ff;
+}
+
+/* Segmented Win95-style fill: the gradient is masked into blocks and grows in steps. */
+.boot-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00e5ff, #b9a4ff);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 11px);
+  mask: repeating-linear-gradient(90deg, #000 0 8px, transparent 8px 11px);
+  animation: boot-bar var(--boot-bar-dur) steps(12, end) var(--boot-bar-delay) both;
+}
+
+@keyframes boot-grain {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-7px, 5px);
+  }
+  50% {
+    transform: translate(6px, -8px);
+  }
+  75% {
+    transform: translate(-4px, -3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .boot-grain {
+    animation: none;
+  }
+}
+@keyframes boot-bar {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes boot-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Keep keyboard focus clear of the fixed retro taskbar (40px + margin). */
+html:has(.retro-theme),
+html[data-monitor='active'] .monitor-scroll {
+  scroll-padding-bottom: 56px;
+}

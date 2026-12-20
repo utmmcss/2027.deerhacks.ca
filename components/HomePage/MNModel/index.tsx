@@ -169,7 +169,7 @@ const MNModel = (props: Props) => {
     <Container
       maxWidth={false}
       sx={{
-        height: 'calc(100svh - 4rem)',
+        height: 'calc(var(--screen-h) - 4rem)',
         p: '0 !important',
         m: { xs: '2rem 1rem', lg: '2rem' },
         width: { xs: 'calc(100% - 2rem)', lg: 'calc(100% - 4rem)' },

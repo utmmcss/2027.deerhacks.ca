@@ -1,4 +1,7 @@
+import NextLink from 'next/link'
+
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import Paper from '@mui/material/Paper'
 import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
@@ -54,6 +57,15 @@ const TilePoints = () => {
           )}
         </>
       )}
+      <Button
+        variant="outlined"
+        size="small"
+        component={NextLink}
+        href="/dashboard/leaderboard"
+        sx={{ mt: 2 }}
+      >
+        View leaderboard
+      </Button>
     </Paper>
   )
 }

@@ -8,7 +8,6 @@ import Container from '@mui/material/Container'
 import Fade from '@mui/material/Fade'
 import Grid from '@mui/material/Grid'
 
-import Starfield from '@/components/Celestial/Starfield'
 import TileChecklist from '@/components/Dashboard/TileChecklist'
 import TileDevpost from '@/components/Dashboard/TileDevpost'
 import TileHackerPack from '@/components/Dashboard/TileHackerPack'
@@ -25,6 +24,7 @@ import TileUsersTable from '@/components/Dashboard/TileUsersTable'
 import TileVolunteerForm from '@/components/Dashboard/TileVolunteerForm'
 import FullPageSpinner from '@/components/Shared/FullPageSpinner'
 import Navbar from '@/components/Shared/Navbar'
+import Starfield from '@/components/Shared/Starfield'
 import { useAuth } from '@/contexts/Auth'
 import { useFeatureToggle } from '@/contexts/FeatureToggle'
 import { useApplicationGet } from '@/hooks/Application/userApplicationGet'
@@ -68,12 +68,12 @@ const Dashboard = () => {
         <FullPageSpinner />
       ) : (
         <Fade in timeout={1000}>
-          <Box component="main" sx={{ position: 'relative', minHeight: '100vh' }}>
+          <Box component="main" sx={{ position: 'relative', minHeight: 'var(--screen-h)' }}>
             <Starfield />
             <Container
               maxWidth="xl"
               sx={{
-                minHeight: '100vh',
+                minHeight: 'var(--screen-h)',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'stretch',

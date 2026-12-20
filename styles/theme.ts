@@ -125,9 +125,19 @@ const typography = createTheme({
   },
 }).typography
 
+// While the monitor is on, pop-ups render inside its screen (components/Monitor) instead of <body>.
+const screenPortal = () =>
+  (document.documentElement.dataset.monitor === 'active' && document.getElementById('monitor-portal')) ||
+  document.body
+
 const theme = createTheme(base, {
   typography: typography,
   components: {
+    // Modal covers Dialog and Drawer; Popover (which picks the anchor's <body> unless told otherwise)
+    // covers Menu and Select; Popper covers Tooltip, Autocomplete and DataGrid menus.
+    MuiModal: { defaultProps: { container: screenPortal } },
+    MuiPopover: { defaultProps: { container: screenPortal } },
+    MuiPopper: { defaultProps: { container: screenPortal } },
     MuiCssBaseline: {
       styleOverrides: {
         body: {

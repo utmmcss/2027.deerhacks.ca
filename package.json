@@ -11,7 +11,8 @@
     "start": "next start",
     "lint": "eslint . --ext .js,.jsx,.ts,.tsx",
     "check-types": "tsc --pretty --noEmit",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "test": "node --test"
   },
   "dependencies": {
     "@babel/core": "^7.0.0",

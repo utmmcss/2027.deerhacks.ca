@@ -1,0 +1,48 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+DeerHacks hackathon website and dashboard: Next.js (pages router, webpack), React, TypeScript, MUI v5, Tailwind (preflight off), TanStack Query, three.js via react-three-fiber. The backend (`deerhacks-backend`) and CMS (`deerhacks-cms`) are separate repos; `.env.local` points at them (format in README.md).
+
+## Commands
+
+```bash
+npm run dev            # next dev --webpack on :3000
+npm run lint           # eslint . (CI + husky pre-push)
+npm run check-types    # tsc --noEmit (CI + husky pre-push)
+npm test               # node --test: every *.test.mjs
+node --test components/Monitor/entry.test.mjs   # one test file
+npm run build          # next build --webpack
+```
+
+- Tests are plain `*.test.mjs` files next to the code that import `.ts` modules directly, so they need Node 22.18+ (built-in type stripping) even though `.nvmrc` says 20. Only pure helpers are tested (monitor entry rule, screen-mapping maths, timeline, retro content); there are no component tests.
+- `npm run build` writes to the same `.next` folder as a running dev server and breaks it. If the dev server is up, build in a copy of the repo instead.
+
+## Code conventions enforced by lint
+
+- Never import from the `@mui/material` or `@mui/icons-material` barrels; import per component (`@mui/material/Button`). `no-restricted-imports` errors on it.
+- Imports are sorted by `simple-import-sort` in groups: `next`/`react`, then `@mui`, then other packages and `@/` aliases, then relative, then CSS.
+- Prettier: no semicolons, single quotes, width 100. The `@/*` path alias maps to the repo root.
+
+## Architecture
+
+### Data layer
+`api/schema.ts` is a typed contract mapping endpoint names (e.g. `'eventList'`, `'userGet'`) to fetch functions built on `api/useFetch.ts` (`base: 'DH_BE' | 'DH_CMS' | 'CUSTOM'`, cookies included for the backend). `api/client.ts` wraps it in an `API` class that exposes typed `useQuery([name, args])` / `useMutation(name)` over TanStack Query; `contexts/API` provides the instance. Request and response types live in `types/<Domain>`. Each endpoint gets a thin hook in `hooks/<Domain>/` that calls `useAPI().useQuery(...)`. To add an endpoint: types, then a schema entry, then a hook.
+
+### App shell (`pages/_app.tsx`)
+Provider order: API, MUI theme, Toast, FeatureToggle, Auth, `MonitorHost`, then the page. Feature toggles (`contexts/FeatureToggle`) are read once from `NEXT_PUBLIC_TOGGLE_*` env vars (dashboard, signups, `fullHome`, `applicationsPaused`, ...). Pages listed in `RETRO_PAGES` (`components/Retro/content.ts`) use the retro look and skip the shared footer; the dashboard, login and error pages keep the older dark MUI look.
+
+### Monitor shell (`components/Monitor/`, `styles/monitor.css`)
+Every page is wrapped by `MonitorHost`. Scene 1 is a three.js room with a retro computer (`public/models/Computer.glb`). Its power button morphs the real page out of the CRT glass to fill the window (Scene 2). The site always renders as real DOM inside `.monitor-page` > `.monitor-scroll`; `engine/stage.ts` maps it onto the screen with a CSS homography during the morph.
+- Inside the screen, pages use `var(--screen-h)` instead of `100vh`, and `useScreen()` (`ScreenContext`) for the scroll container, the current scene and `powerOff()`. MUI pop-ups are retargeted into the screen by defaults in `styles/theme.ts`.
+- `entry.ts` decides where a load starts (`NEXT_PUBLIC_MONITOR_ENTRY`: `always` | `frontPageOnly` | `remember`). `BARE_ROUTES` (the Discord `/login/callback` popup) never show the monitor. Without WebGL, or after a 10 s load timeout, the plain page is shown.
+- Power-off is Start > "Shut Down…" in the retro taskbar on retro pages, and a floating corner button on all other pages.
+- `/dev/monitor-check` and `/dev/retro-kit` are development-only check pages.
+
+### Retro public pages (`components/Retro/`, `styles/retro.css`, `styles/retroTheme.ts`)
+A Windows XP (Luna) desktop on pure black: beige windows, blue taskbar, folder desktop icons on the home hero. `RetroLayout` is the shell, `RetroNav` the taskbar and Start menu, and `win95/` holds `Window` and the pixel-art pieces. The home hero art is stacked WebP layers in `public/home/layers/`. Styles are scoped under `.retro-theme`; site-wide rules use `html:has(.retro-theme)` to tell retro pages from the others. All motion stops under `prefers-reduced-motion`. The event date and schedule tracks are edited in `components/Retro/content.ts`.
+
+## Repo notes
+
+- Design specs and implementation plans are in `docs/superpowers/` and `docs/plans/`. `.superpowers/` holds git-ignored working files from agent sessions.
+- To regenerate the computer model, use Blender: `blender -b Computer.blend --python tools/export_computer.py -- public/models/Computer.glb <bake-dir>`.

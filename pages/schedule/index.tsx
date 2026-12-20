@@ -8,7 +8,8 @@ import Tabs from '@mui/material/Tabs'
 import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
 
-import CelestialLayout from '@/components/Celestial/CelestialLayout'
+import RetroLayout from '@/components/Retro/RetroLayout'
+import { Window } from '@/components/Retro/win95'
 import ScheduleGrid from '@/components/Shared/ScheduleGrid'
 import { useEventList } from '@/hooks/Event/useEventList'
 import { useSettings } from '@/hooks/Settings/useSettings'
@@ -17,23 +18,28 @@ import theme from '@/styles/theme'
 const SchedulePage = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
 
-  const { data: settingsData, isLoading: settingsLoading, isError: settingsError } = useSettings({
+  const {
+    data: settingsData,
+    isLoading: settingsLoading,
+    isError: settingsError,
+  } = useSettings({
     enabled: true,
   })
   const scheduleVisible =
     settingsData?.settings.find((setting) => setting.key === 'schedule_visible')?.value === 'true'
 
-  const { data, isLoading: eventsLoading, isError: eventsError } = useEventList({
+  const {
+    data,
+    isLoading: eventsLoading,
+    isError: eventsError,
+  } = useEventList({
     enabled: !!scheduleVisible,
   })
 
   const parsedData = useMemo(() => data?.parsedData ?? {}, [data?.parsedData])
   const days = useMemo(
-    () =>
-      Object.keys(parsedData).sort(
-        (a, b) => new Date(a).getTime() - new Date(b).getTime()
-      ),
-    [parsedData]
+    () => Object.keys(parsedData).sort((a, b) => new Date(a).getTime() - new Date(b).getTime()),
+    [parsedData],
   )
 
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
@@ -76,75 +82,75 @@ const SchedulePage = () => {
   }, [parsedData, selectedDay, isMobile])
 
   return (
-    <CelestialLayout title="Schedule" showFooter={false}>
+    <RetroLayout title="Schedule">
       <Container maxWidth="lg">
-        <Box component="div" display="flex" flexDirection="column" gap={4} py={2}>
-          <Typography variant="h1">Schedule</Typography>
-
-          {settingsLoading ? (
-            <Box component="div" display="flex" justifyContent="center" py={8}>
-              <CircularProgress />
-            </Box>
-          ) : settingsError ? (
-            <Box component="div" textAlign="center" py={8}>
-              <Typography variant="body1">Failed to load schedule visibility.</Typography>
-            </Box>
-          ) : !scheduleVisible ? (
-            <Box component="div" textAlign="center" py={8}>
-              <Typography variant="h3" gutterBottom>
-                Schedule Coming Soon
-              </Typography>
-              <Typography variant="body1" color="text.secondary">
-                The DeerHacks schedule isn&apos;t ready yet. Check back closer to the event for the
-                full lineup of workshops, activities, and announcements.
-              </Typography>
-            </Box>
-          ) : eventsError ? (
-            <Box component="div" textAlign="center" py={8}>
-              <Typography variant="body1">Failed to load schedule events.</Typography>
-            </Box>
-          ) : eventsLoading ? (
-            <Box component="div" display="flex" justifyContent="center" py={8}>
-              <CircularProgress />
-            </Box>
-          ) : days.length === 0 ? (
-            <Box component="div" textAlign="center" py={8}>
-              <Typography variant="body1" color="text.secondary">
-                No events scheduled yet. Check back soon.
-              </Typography>
-            </Box>
-          ) : (
-            <>
-              <Tabs
-                value={selectedDay ?? false}
-                onChange={(_, value) => setSelectedDay(value)}
-                variant="scrollable"
-                scrollButtons="auto"
-                allowScrollButtonsMobile
-              >
-                {days.map((day) => (
-                  <Tab key={day} label={formatDayLabel(day)} value={day} />
-                ))}
-              </Tabs>
-              {selectedDay && (
-                <Box
-                  component="div"
-                  sx={{
-                    overflowX: 'auto',
-                    WebkitOverflowScrolling: 'touch',
-                    minWidth: 0,
-                  }}
+        <Window title="Schedule" titleAs="h1" className="my-4 w-full">
+          <Box component="div" display="flex" flexDirection="column" gap={2}>
+            {settingsLoading ? (
+              <Box component="div" display="flex" justifyContent="center" py={8}>
+                <CircularProgress />
+              </Box>
+            ) : settingsError ? (
+              <Box component="div" textAlign="center" py={8}>
+                <Typography variant="body1">Failed to load schedule visibility.</Typography>
+              </Box>
+            ) : !scheduleVisible ? (
+              <Box component="div" textAlign="center" py={8}>
+                <Typography variant="h3" gutterBottom>
+                  Schedule Coming Soon
+                </Typography>
+                <Typography variant="body1" color="text.secondary">
+                  The DeerHacks schedule isn&apos;t ready yet. Check back closer to the event for
+                  the full lineup of workshops, activities, and announcements.
+                </Typography>
+              </Box>
+            ) : eventsError ? (
+              <Box component="div" textAlign="center" py={8}>
+                <Typography variant="body1">Failed to load schedule events.</Typography>
+              </Box>
+            ) : eventsLoading ? (
+              <Box component="div" display="flex" justifyContent="center" py={8}>
+                <CircularProgress />
+              </Box>
+            ) : days.length === 0 ? (
+              <Box component="div" textAlign="center" py={8}>
+                <Typography variant="body1" color="text.secondary">
+                  No events scheduled yet. Check back soon.
+                </Typography>
+              </Box>
+            ) : (
+              <>
+                <Tabs
+                  value={selectedDay ?? false}
+                  onChange={(_, value) => setSelectedDay(value)}
+                  variant="scrollable"
+                  scrollButtons="auto"
+                  allowScrollButtonsMobile
                 >
-                  <Box component="div" sx={{ minWidth: `${selectedDayGridMinWidth}px` }}>
-                    <ScheduleGrid {...parsedData[selectedDay]} />
+                  {days.map((day) => (
+                    <Tab key={day} label={formatDayLabel(day)} value={day} />
+                  ))}
+                </Tabs>
+                {selectedDay && (
+                  <Box
+                    component="div"
+                    sx={{
+                      overflowX: 'auto',
+                      WebkitOverflowScrolling: 'touch',
+                      minWidth: 0,
+                    }}
+                  >
+                    <Box component="div" sx={{ minWidth: `${selectedDayGridMinWidth}px` }}>
+                      <ScheduleGrid {...parsedData[selectedDay]} />
+                    </Box>
                   </Box>
-                </Box>
-              )}
-            </>
-          )}
-        </Box>
+                )}
+              </>
+            )}
+          </Box>
+        </Window>
       </Container>
-    </CelestialLayout>
+    </RetroLayout>
   )
 }
 

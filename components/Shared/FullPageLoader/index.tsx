@@ -6,7 +6,6 @@ import Typography from '@mui/material/Typography'
 
 import AnimatedLogo from '@/components/Shared/AnimatedLogo'
 import BackButton from '@/components/Shared/BackButton'
-import theme from '@/styles/theme'
 
 type Props = {
   show: boolean
@@ -66,9 +65,9 @@ const FullPageLoader = (props: Props) => {
     <Fade in={show} appear={false} unmountOnExit>
       <Container
         maxWidth={false}
+        className="dh-loader"
         sx={{
-          height: '100vh',
-          background: theme.palette.background.default,
+          height: 'var(--screen-h)',
           position: 'fixed',
           flexDirection: 'column',
           gap: '2rem',
@@ -77,10 +76,12 @@ const FullPageLoader = (props: Props) => {
           zIndex: 10000,
         }}
       >
+        <div className="boot-grain" />
         <AnimatedLogo onAnimationEnd={onAnimationEnd} pulse={pulse} />
+        <p className="boot-title">DEERHACKS</p>
         {showLoadingText && (
           <Fade in timeout={2000}>
-            <Typography letterSpacing={2.5}>LOADING...</Typography>
+            <p className="boot-text">LOADING…</p>
           </Fade>
         )}
         {(text || showTips) && (

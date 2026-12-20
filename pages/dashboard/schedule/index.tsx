@@ -105,7 +105,7 @@ const ScheduleManagement = () => {
         <Fade in timeout={1000}>
           <Container
             maxWidth="lg"
-            sx={{ minHeight: '100vh', flexDirection: 'column', justifyContent: 'start', py: 4 }}
+            sx={{ minHeight: 'var(--screen-h)', flexDirection: 'column', justifyContent: 'start', py: 4 }}
           >
             <BackButton navbar text="Dashboard" href="/dashboard" />
             <Typography variant="h1" gutterBottom>

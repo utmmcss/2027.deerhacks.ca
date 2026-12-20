@@ -101,6 +101,28 @@ NEXT_PUBLIC_TOGGLE_HACKER_PACK=true
    - `http://localhost:3000/login/callback` (development)
    - `https://yourdomain.com/login/callback` (production)
 
+## Monitor Shell
+
+Every page opens on a 3D retro computer in a dark room (Scene 1). Pressing its power button turns the
+screen on and the site grows out of it to fill the window (Scene 2); Start > Shut Down… on the public pages,
+or the round corner button elsewhere, turns it off again. It lives in `components/Monitor/` (stage, model loader, desk, entry rule) and
+`styles/monitor.css`, wraps every page in `pages/_app.tsx`, and uses `public/models/Computer.glb`.
+
+- **Entry setting** `NEXT_PUBLIC_MONITOR_ENTRY`: `always` (default, every page load starts in the
+  room), `frontPageOnly` (only `/` starts in the room; other URLs open already on) or `remember`
+  (like `frontPageOnly`, and `/` also opens on once this browser has powered on).
+- **Bare routes** (`BARE_ROUTES` in `components/Monitor/entry.ts`, today `/login/callback`) never show
+  the monitor, and a tab that first opens one stays plain for its lifetime (the Discord login popup).
+- **Loading:** black until the room is ready; after 10 s, or without WebGL, the plain page is shown.
+  Without JavaScript the plain page is shown too.
+- **Pages inside the screen:** use `var(--screen-h)` instead of `100vh` for full height, and
+  `useScreen()` (`components/Monitor/ScreenContext`) for the scroll container or the current scene.
+  MUI pop-ups render inside the screen automatically (theme defaults in `styles/theme.ts`).
+- **Check page:** `/dev/monitor-check` (development only) has one of every pop-up.
+- **Model:** regenerate `Computer.glb` from `Computer.blend` with Blender:
+  `blender -b Computer.blend --python tools/export_computer.py -- public/models/Computer.glb <bake-dir>`.
+- **Tests:** `npm test` runs the entry rule and screen-mapping maths with Node's test runner (needs Node 22.18 or newer for its built-in TypeScript stripping; `.nvmrc` pins 20).
+
 ## Testing
 
 Run the commands to catch any linting / type errors:
@@ -111,3 +133,10 @@ npm run check-types
 ```
 
 These commands are run before pushing with `husky` and in our CI/CD pipeline with `GitHub Actions`.
+
+## Public site look
+
+The public pages (`/`, `/schedule`, `/code`, `/privacy`) look like a Windows 95 desktop (teal `#008080` desktop, `#C0C0C0` window faces with white/grey/black bevels, navy `#000080` to `#1084D0` title bars) seen through a camcorder frame (REC dot, timer, tracking band, scanlines; all motion stops under `prefers-reduced-motion`). Headings and camcorder text use VT323; body text uses Tahoma. The pieces are in `components/Retro/win95/` (`Window`, `PixelDeer`, `PixelWinterScene`, `CamcorderOverlay`); `RetroNav` is the taskbar, `RetroFooter` the footer strip, and the shell is `components/Retro/RetroLayout.tsx`. Styles are in `styles/retro.css` and the MUI theme in `styles/retroTheme.ts`; the monitor's "Loading into DeerHacks" boot screen is `components/Monitor/BootScreen.tsx`. The dashboard, login and error pages keep their own dark look. `/dev/retro-kit` (development only) shows every piece.
+
+- **Home toggle** `NEXT_PUBLIC_TOGGLE_FULL_HOME`: `false` (default) shows the retro coming-soon page at `/`; `true` shows the full home page.
+- **Event date and schedule tracks:** edit `EVENT_DATE_LABEL` and `SCHEDULE_TRACKS` in `components/Retro/content.ts`.

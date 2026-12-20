@@ -28,38 +28,32 @@ const ScheduleCell = (props: Props) => {
   return (
     <Tooltip title={event.attributes.title}>
       <Button
-        variant="outlined"
-        color={important ? 'primary' : 'secondary'}
         onClick={onClick}
         sx={{
-          boxShadow: 'inset 0 0 5px 5000px rgb(0 0 0 / 25%)',
           width: 'calc(100% - 4px)',
           height: 'calc(100% - 4px)',
           margin: '2px',
           padding: '0 0.5rem',
-          backgroundColor: important ? 'rgba(144, 202, 249, 0.08)' : 'rgba(233, 233, 233, 0.08)',
+          borderRadius: 0,
+          border: 0,
           gridRow,
           gridColumn,
-          ...(important && {
-            backgroundImage:
-              'radial-gradient(circle closest-corner at 62% 60%, rgba(52, 139, 209, 0.3), rgba(255, 255, 255, 0)),radial-gradient(circle farthest-side at 75% 16%, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 35%),radial-gradient(circle closest-corner at 32% 38%, rgba(87, 65, 174, 0.2), rgba(255, 255, 255, 0) 76%),radial-gradient(circle farthest-side at 69% 81%, rgba(255, 0, 48, 0.1), rgba(255, 255, 255, 0) 76%),linear-gradient(rgb(32, 33, 36), rgb(32, 33, 36))',
-          }),
-          transition: 'all 0.3s ease',
-          '&:hover, &:focus-visible': {
-            backdropFilter: 'blur(10px)',
-            ...(important
-              ? {
-                  filter: 'saturate(1.5) brightness(1.1) contrast(0.9)',
-                }
-              : {
-                  filter: 'saturate(1.5) ',
-                }),
+          // Win95 raised tile; important events are navy with white text.
+          backgroundColor: important ? '#000080' : '#C0C0C0',
+          color: important ? '#fff' : '#000',
+          boxShadow: important
+            ? 'inset -1px -1px #000, inset 1px 1px #1084D0, inset -2px -2px #00004a'
+            : 'inset -1px -1px #000, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf',
+          '&:hover': { backgroundColor: important ? '#0000A0' : '#d4d0c8' },
+          '&:active': {
+            boxShadow: 'inset 1px 1px #000, inset -1px -1px #fff, inset 2px 2px #808080',
           },
+          '&:focus-visible': { outline: '1px dotted currentColor', outlineOffset: '-4px' },
         }}
       >
         {desktop && <ScheduleIcon event={event} />}
         <Typography
-          color="text.primary"
+          color="inherit"
           sx={{
             width: 0,
             flex: 1,
