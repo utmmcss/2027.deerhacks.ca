@@ -53,7 +53,7 @@ const InternalNotesField = (props: Props) => {
               lineHeight="1.4"
               width="100%"
               textAlign="start"
-              color="white"
+              color="text.primary"
             >
               {value}
             </Typography>

@@ -32,7 +32,7 @@ const RegistrationDrawer = (props: Props) => {
         zIndex={1000}
         width="100%"
         p="0 0.5rem 0.5rem"
-        sx={{ inset: 'auto 0 0' }}
+        sx={{ inset: 'auto 0 var(--taskbar-h)' }}
       >
         <Button
           fullWidth
@@ -41,12 +41,10 @@ const RegistrationDrawer = (props: Props) => {
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'start',
-            pt: 2,
-            pb: 0,
+            pt: 1.5,
+            pb: 1,
             px: 2,
-            gap: '1rem',
-            boxShadow: 'inset 0 0 5px 100px rgb(0 0 0 / 50%)',
-            backdropFilter: 'blur(10px)',
+            gap: '0.75rem',
           }}
         >
           <Typography sx={{ color: 'text.primary' }}>
@@ -55,8 +53,7 @@ const RegistrationDrawer = (props: Props) => {
           <ExpandMoreIcon
             sx={{
               position: 'absolute',
-              m: 1,
-              right: 8,
+              right: 12,
               top: 10,
               color: 'text.secondary',
             }}
@@ -65,7 +62,7 @@ const RegistrationDrawer = (props: Props) => {
           <LinearProgress
             variant="determinate"
             value={((activeStep + 1) / formKeys.length) * 100}
-            sx={{ width: '100%', borderRadius: '0.25rem' }}
+            sx={{ width: '100%' }}
           />
         </Button>
       </Box>
@@ -88,6 +85,7 @@ const RegistrationDrawer = (props: Props) => {
             {formSections[formKeys[activeStep]].heading}
           </Typography>
           <IconButton
+            aria-label="Close"
             onClick={() => setOpen(false)}
             sx={{
               position: 'absolute',
@@ -101,7 +99,6 @@ const RegistrationDrawer = (props: Props) => {
           <LinearProgress
             variant="determinate"
             value={((activeStep + 1) / formKeys.length) * 100}
-            sx={{ borderRadius: '0.25rem' }}
           />
           {children}
         </Grid>

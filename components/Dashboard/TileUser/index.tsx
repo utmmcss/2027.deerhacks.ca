@@ -8,10 +8,10 @@ import QrCodeIcon from '@mui/icons-material/QrCode'
 import SettingsIcon from '@mui/icons-material/Settings'
 import VerifiedIcon from '@mui/icons-material/Verified'
 import Box from '@mui/material/Box'
+import Button from '@mui/material/Button'
 import Chip from '@mui/material/Chip'
 import Grid from '@mui/material/Grid'
 import IconButton from '@mui/material/IconButton'
-import Paper from '@mui/material/Paper'
 import Tooltip from '@mui/material/Tooltip'
 import Typography from '@mui/material/Typography'
 
@@ -19,7 +19,7 @@ import ModalAccount from '@/components/Dashboard/ModalAccount'
 import ModalQRCode from '@/components/Dashboard/ModalQRCode'
 import ModalTips from '@/components/Dashboard/ModalTips'
 import ArchetypeBadge from '@/components/Dashboard/TileUser/ArchetypeBadge'
-import { archetypeThemes, defaultTheme } from '@/constants/archetypeThemes'
+import { Window } from '@/components/Retro/win95'
 import { useToast } from '@/contexts/Toast'
 import { useUserLogout } from '@/hooks/User/useUserLogout'
 import { Planet } from '@/types/Application'
@@ -36,12 +36,6 @@ const TileUser = (props: Props) => {
   const { setToast } = useToast()
   const { isLoading, mutate: userLogout } = useUserLogout()
 
-  // Get theme based on archetype or use default
-  const theme = archetype ? archetypeThemes[archetype] : null
-  const cardGradient = theme?.colors.gradient ?? defaultTheme.gradient
-  const glowGradient = theme?.colors.glowGradient ?? defaultTheme.glowGradient
-  const avatarShadow = theme?.colors.avatarShadow ?? defaultTheme.avatarShadow
-
   const [openAccountDetails, setOpenAccountDetails] = useState(!user.first_name || !user.last_name)
   const [openTips, setOpenTips] = useState(false)
   const [openQRCode, setOpenQRCode] = useState(false)
@@ -56,33 +50,7 @@ const TileUser = (props: Props) => {
 
   return (
     <>
-      <Paper
-        sx={{
-          width: '100%',
-          m: '2rem 0',
-          p: '2rem',
-          borderRadius: '2rem',
-          position: 'relative',
-          backgroundColor: 'rgba(12, 14, 20, 0.35)',
-          backgroundImage: cardGradient,
-          border: '1px solid rgba(255, 255, 255, 0.08)',
-          backdropFilter: 'blur(18px)',
-          WebkitBackdropFilter: 'blur(18px)',
-          '&::after': {
-            position: 'absolute',
-            content: '""',
-            inset: 0,
-            zIndex: -1,
-            width: '100%',
-            height: '100%',
-            filter: 'blur(24px)',
-            opacity: 0.45,
-            background: glowGradient,
-            backgroundSize: '200% 200%',
-            borderRadius: 'inherit',
-          },
-        }}
-      >
+      <Window title="My Account" bodyClassName="p-4 sm:p-6">
         <Grid container spacing={4} justifyContent="center">
           <Grid container item xs={12} md={4} lg={3} justifyContent="center" alignItems="center">
             <Box component="div">
@@ -90,7 +58,7 @@ const TileUser = (props: Props) => {
                 <IconButton
                   disabled={!qrCodeEnabled}
                   onClick={() => setOpenQRCode(true)}
-                  sx={{ p: '1rem', position: 'relative' }}
+                  sx={{ p: '0.75rem', position: 'relative' }}
                 >
                   <Image
                     src={user.avatar}
@@ -98,9 +66,10 @@ const TileUser = (props: Props) => {
                     width={150}
                     height={150}
                     style={{
-                      borderRadius: '50%',
-                      background: '#ffffff03',
-                      filter: avatarShadow,
+                      borderRadius: 3,
+                      border: '3px solid #fff',
+                      boxShadow: '0 0 0 1px #7f9db9',
+                      background: '#fff',
                     }}
                     draggable={false}
                     priority
@@ -108,7 +77,13 @@ const TileUser = (props: Props) => {
                   {qrCodeEnabled && (
                     <QrCodeIcon
                       fontSize="large"
-                      sx={{ position: 'absolute', bottom: '1rem', right: '1rem' }}
+                      sx={{
+                        position: 'absolute',
+                        bottom: '1.25rem',
+                        right: '1.25rem',
+                        background: '#fff',
+                        color: '#000',
+                      }}
                     />
                   )}
                 </IconButton>
@@ -169,7 +144,8 @@ const TileUser = (props: Props) => {
             <Box
               component="div"
               display="flex"
-              gap="1rem"
+              gap="0.5rem"
+              alignItems="center"
               flexWrap="wrap"
               justifyContent={{ xs: 'center', md: 'start' }}
             >
@@ -179,23 +155,19 @@ const TileUser = (props: Props) => {
                 label={`Status: ${user.status.title()}`}
               />
               {(user.status === 'pending' || user.status === 'registering') && (
-                <Chip
-                  variant="filled"
+                <Button
                   {...(user.status === 'pending' && {
                     color: !user.first_name || !user.last_name ? 'error' : 'warning',
                   })}
-                  icon={<SettingsIcon />}
-                  label={`Account ${!user.first_name || !user.last_name ? '*' : ''}`}
-                  clickable
+                  startIcon={<SettingsIcon />}
                   onClick={() => setOpenAccountDetails(true)}
-                />
+                >
+                  {`Account ${!user.first_name || !user.last_name ? '*' : ''}`}
+                </Button>
               )}
-              <Chip
-                variant="filled"
-                label="Sign Out"
-                icon={<OutboundRoundedIcon />}
+              <Button
+                startIcon={<OutboundRoundedIcon />}
                 disabled={isLoading}
-                clickable
                 onClick={() =>
                   userLogout(null, {
                     onError: () =>
@@ -205,24 +177,23 @@ const TileUser = (props: Props) => {
                       }),
                   })
                 }
-              />
+              >
+                Sign Out
+              </Button>
               <Tooltip title="Help" placement="right" arrow>
                 <IconButton
                   size="small"
                   onClick={() => setOpenTips(true)}
-                  sx={{
-                    p: '4px',
-                    backgroundColor: 'rgba(255, 255, 255, 0.16)',
-                    transition: '0.3s all ease',
-                  }}
+                  aria-label="Help"
+                  sx={{ p: '4px' }}
                 >
-                  <HelpIcon color="secondary" />
+                  <HelpIcon color="primary" />
                 </IconButton>
               </Tooltip>
             </Box>
           </Grid>
         </Grid>
-      </Paper>
+      </Window>
       <Suspense>
         <ModalQRCode
           status={user.status}

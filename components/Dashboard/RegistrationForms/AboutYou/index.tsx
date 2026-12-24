@@ -88,16 +88,19 @@ const AboutYou = (props: Props) => {
             gap="1rem"
             mb="1rem"
           >
-            <Typography>Email for contact</Typography>
+            <Typography flexShrink={0}>Email for contact</Typography>
             <Box
               component="div"
               display="flex"
               alignItems="center"
               gap="0.5rem"
+              minWidth={0}
               width={{ xs: '100%', sm: 'inherit' }}
               justifyContent={{ xs: 'space-between', sm: 'inherit' }}
             >
-              <Typography variant="h3">{user.email}</Typography>
+              <Typography variant="h3" minWidth={0} sx={{ overflowWrap: 'anywhere' }}>
+                {user.email}
+              </Typography>
               <Tooltip title={'Update in account settings'} arrow placement="right">
                 <InfoIcon color="disabled" />
               </Tooltip>

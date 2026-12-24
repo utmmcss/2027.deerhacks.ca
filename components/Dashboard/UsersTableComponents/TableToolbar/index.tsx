@@ -22,7 +22,6 @@ import EmailModal from '@/components/Dashboard/EmailModal'
 import LoadingButton from '@/components/Dashboard/LoadingButton'
 import Modal from '@/components/Dashboard/Modal'
 import UserStatusFilter from '@/components/Dashboard/UsersTableComponents/UserStatusFilter'
-import theme from '@/styles/theme'
 import { UserListData, UserListParams, UserStatus } from '@/types/User'
 
 type Props = {
@@ -95,13 +94,12 @@ const TableToolbar = (props: Props) => {
     <>
       <GridToolbarContainer
         sx={{
-          backgroundColor: theme.palette.background.default,
+          backgroundColor: '#ece9d8',
           justifyContent: 'space-between',
           position: 'sticky',
           zIndex: 1,
           top: 0,
           p: '0.25rem',
-          borderRadius: '0.5rem',
         }}
       >
         <Box
@@ -120,7 +118,6 @@ const TableToolbar = (props: Props) => {
             disabled={!hasUnsavedChanges}
             size="medium"
             onClick={onSave}
-            sx={{ p: '0.75rem 1.25rem' }}
           >
             Save Changes
           </LoadingButton>
@@ -128,7 +125,7 @@ const TableToolbar = (props: Props) => {
             disabled={isLoading}
             startIcon={<SettingsIcon />}
             onClick={handleOpen}
-            sx={{ gap: 0, p: '0.75rem 1rem' }}
+            sx={{ gap: 0 }}
           >
             Data Settings
           </Button>
@@ -136,7 +133,7 @@ const TableToolbar = (props: Props) => {
             disabled={isLoading || emailCount === 0}
             startIcon={<EmailIcon />}
             onClick={() => setOpenEmailModal(true)}
-            sx={{ gap: 0, p: '0.75rem 1rem' }}
+            sx={{ gap: 0 }}
           >
             Send Email {emailCount > 0 && `(${emailCount})`}
           </Button>

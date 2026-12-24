@@ -184,7 +184,7 @@ const FormResumeUpload = (props: Props) => {
               inputRef.current?.click()
             }}
             sx={{
-              border: '1px dashed rgba(255, 255, 255, 0.4)',
+              border: '1px dashed #7f9db9',
               ...(error && { border: `1px dashed ${theme.palette.error.main}` }),
               flexDirection: 'column',
               p: '1rem',

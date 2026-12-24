@@ -28,11 +28,7 @@ const AccountSummary = (props: Props) => {
             sx={{
               mt: '0.5rem',
               justifyContent: 'space-between',
-              transition: 'all 0.2s ease',
-              p: '0.75rem 0.25rem 0.75rem 0',
-              '&:hover, &:focus-visible': {
-                p: '0.75rem 1rem',
-              },
+              p: '0.75rem',
             }}
           >
             <Typography variant="h3" noWrap>{`${user.first_name} ${user.last_name}`}</Typography>
@@ -55,11 +51,7 @@ const AccountSummary = (props: Props) => {
             sx={{
               mt: '0.5rem',
               justifyContent: 'space-between',
-              transition: 'all 0.2s ease',
-              p: '0.75rem 0.25rem 0.75rem 0',
-              '&:hover, &:focus-visible': {
-                p: '0.75rem 1rem',
-              },
+              p: '0.75rem',
             }}
           >
             <Typography variant="h3" noWrap>

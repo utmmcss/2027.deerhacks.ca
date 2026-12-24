@@ -3,7 +3,7 @@ import { useSearchParams } from 'next/navigation'
 import { useRouter } from 'next/router'
 import { useEffect, useRef } from 'react'
 
-import FullPageSpinner from '@/components/Shared/FullPageSpinner'
+import LoadingDialog from '@/components/Retro/LoadingDialog'
 import { useFeatureToggle } from '@/contexts/FeatureToggle'
 import { useUserLogin } from '@/hooks/User/useUserLogin'
 import Error404Page from '@/pages/404'
@@ -34,12 +34,18 @@ const Callback = () => {
     userLogin({ token: token! })
   }, [userLogin, token, error, toggles.dashboard, router])
 
+  // The code in the address is only readable once the router is ready.
+  if (!toggles.dashboard || (router.isReady && !token && !error)) return <Error404Page />
+
   return (
     <>
       <Head>
         <title>Redirecting | DeerHacks</title>
       </Head>
-      {toggles.dashboard && token ? <FullPageSpinner /> : <Error404Page noTitle />}
+      {/* A small popup window, so no taskbar. */}
+      <div className="retro-theme flex min-h-[var(--screen-h)] items-center justify-center px-4">
+        <LoadingDialog text="Logging you in…" />
+      </div>
     </>
   )
 }

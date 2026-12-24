@@ -19,7 +19,7 @@ const ArchetypeBadge = ({ archetype }: Props) => {
         sx={{
           backgroundColor: theme.colors.glow,
           border: `1px solid ${theme.colors.primary}`,
-          color: '#fff',
+          color: '#000',
           fontWeight: 500,
           fontSize: '0.75rem',
           '& .MuiChip-label': {

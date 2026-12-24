@@ -91,7 +91,7 @@
 }
 
 /* Body keeps the beige; the window background above only shows as the 3px blue frame. */
-.retro-theme .win-window > :not(.win-titlebar):not(.retro-spec) {
+.retro-theme .win-window > :not(.win-titlebar):not(.retro-spec):not(.xp-tile-link) {
   background-color: #ece9d8;
 }
 
@@ -270,6 +270,38 @@
   background: linear-gradient(to bottom, #0c7ae8, #0f8ff0 50%, #0a6fd0);
   color: #fff;
   box-shadow: inset 1px 0 #0a4cb0;
+}
+
+.retro-theme .retro-quick-launch {
+  align-self: stretch;
+  border-right: 1px solid #1941a5;
+  box-shadow: 1px 0 #6ea0f5;
+}
+
+/* Taskbar button for the open Pre-register window: pressed-in, like the active program. */
+.retro-theme .retro-task {
+  align-items: center;
+  gap: 6px;
+  width: 200px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid #0b3f9a;
+  border-radius: 3px;
+  background: linear-gradient(to bottom, #1e4fc2, #2a63d6 50%, #3a78e8);
+  box-shadow: inset 1px 1px 2px rgb(0 0 30 / 0.5);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.retro-theme .retro-task:hover {
+  filter: brightness(1.12);
+}
+
+.retro-theme .retro-task:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: -4px;
 }
 
 .retro-theme .retro-start-menu {
@@ -454,31 +486,6 @@
   filter: drop-shadow(-2px 0 rgb(255 42 42 / 0.55)) drop-shadow(2px 0 rgb(0 229 255 / 0.55));
 }
 
-/* Chrome CD stuck to the collage. Decorative: aria-hidden in markup. */
-.retro-theme .retro-cd {
-  position: absolute;
-  z-index: 2;
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, #07060b 0 9%, #c9c4dd 9.5% 15%, transparent 15.5%),
-    conic-gradient(#e8e8f0, #b9a4ff, #00e5ff, #f4f2ff, #ffd6f5, #c0c0d0, #e8e8f0);
-  box-shadow:
-    0 0 0 1px #5a5378,
-    3px 4px 0 rgb(0 0 0 / 0.5);
-  animation: retro-spin 6s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes retro-spin {
-  to { transform: rotate(360deg); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .retro-theme .retro-cd { animation: none; }
-}
-
 /* Tiny spec label with a barcode, sitting above a window's top-right corner. Decorative. */
 .retro-theme .retro-spec {
   position: absolute;
@@ -557,15 +564,11 @@
   .retro-theme .retro-strands { animation: none; }
 }
 
-/* Home hero art motion: petals drift, glints twinkle. Static under reduced motion. */
+/* Home hero art motion: petals drift. Static under reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
   @keyframes home-art-drift {
     0%, 100% { transform: translate(0, 0) rotate(0deg); }
     50% { transform: translate(1.2%, 1.8%) rotate(1.5deg); }
-  }
-  @keyframes home-art-twinkle {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.35; }
   }
   .retro-theme .home-art-petal { animation: home-art-drift 9s ease-in-out infinite; }
   .retro-theme .home-art-petal-2 { animation-duration: 11s; animation-delay: -2s; }
@@ -573,12 +576,137 @@
   .retro-theme .home-art-petal-4 { animation-duration: 10s; animation-delay: -7s; }
   .retro-theme .home-art-petal-5 { animation-duration: 14s; animation-delay: -3s; }
   .retro-theme .home-art-petal-6 { animation-duration: 12s; animation-delay: -9s; }
-  .retro-theme .home-art-glint { animation: home-art-twinkle 3.5s ease-in-out infinite; }
-  .retro-theme .home-art-pixels { animation: home-art-twinkle 5s steps(4) infinite; }
 }
 
-/* Home desktop icons (md+): left column by --i; Past DeerHacks renders in the centre block instead. */
+/* Home hero art: takes the height the rest of the home screen leaves over, up to its natural size. */
+.retro-theme .home-art {
+  height: clamp(5rem, calc(var(--screen-h) - 37.75rem), 65.6vw);
+}
+@media (max-width: 767px) and (max-height: 740px) {
+  .retro-theme .home-art { height: clamp(5rem, calc(var(--screen-h) - 32.75rem), 65.6vw); }
+}
 @media (min-width: 768px) {
-  .retro-theme nav[aria-label="Desktop"] > a { left: 1.5rem; top: calc(1.5rem + var(--i) * 6rem); }
-  .retro-theme nav[aria-label="Desktop"] > a[href$="#past"] { display: none; }
+  .retro-theme .home-art {
+    width: min(max(66%, 42rem), max(12rem, calc((var(--screen-h) - 34rem) * 1.52)));
+    height: auto;
+    aspect-ratio: 1152 / 756;
+  }
+  /* Tablets: the text starts below the art. */
+  .retro-theme .home-copy { padding-top: clamp(1.5rem, calc(var(--screen-h) - 38rem), 25rem); }
+}
+@media (min-width: 1024px) {
+  .retro-theme .home-art { width: max(66%, 42rem); }
+  .retro-theme .home-copy { padding-top: 1.5rem; }
+}
+
+/* Home desktop icons (md+): left column by --i, closer together in short windows. */
+@media (min-width: 768px) {
+  .retro-theme nav[aria-label="Desktop"] > * {
+    left: 1.5rem;
+    top: calc(4rem + var(--i) * clamp(6.25rem, calc((var(--screen-h) - var(--taskbar-h) - 4rem) / 4), 7.5rem));
+  }
+}
+
+/* ---------- log-on screen ---------- */
+/* The log-on window is taller than the home dialog on phones, so the art gives up more height. */
+@media (max-width: 767px) {
+  .retro-theme .logon-desktop .home-art { height: clamp(4rem, calc(var(--screen-h) - 33rem), 65.6vw); }
+}
+
+/* XP message inside a window: white strip with a round icon. */
+.retro-theme .win-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid #aca899;
+  background: #fff;
+}
+
+/* XP progress bar: green blocks sliding through a white trough. */
+.retro-theme .win-progress {
+  position: relative;
+  height: 18px;
+  overflow: hidden;
+  border: 1px solid #7f7f7f;
+  border-radius: 3px;
+  background: #fff;
+}
+
+.retro-theme .win-progress::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  width: 58px;
+  background: repeating-linear-gradient(90deg, #43c443 0 10px, transparent 10px 12px);
+  animation: win-progress 1.6s linear infinite;
+}
+
+@keyframes win-progress {
+  from { left: -58px; }
+  to { left: 100%; }
+}
+
+/* Quick checks finish before this shows, so the window doesn't flash. */
+.retro-theme .win-late { animation: win-late 0.2s 0.4s both; }
+
+@keyframes win-late {
+  from { opacity: 0; }
+}
+
+/* Reduced motion: a still, part-filled bar. */
+@media (prefers-reduced-motion: reduce) {
+  .retro-theme .win-progress::before { left: 2px; animation: none; }
+}
+
+/* ---------- dashboard ---------- */
+/* Tiles are windows that fill their grid cell; a stretched link or button makes one clickable. */
+.retro-theme .xp-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.retro-theme .xp-tile-icon {
+  display: inline-flex;
+  flex: none;
+  font-size: 40px;
+}
+
+.retro-theme .xp-tile-link {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.retro-theme .xp-tile-link:hover,
+.retro-theme .xp-tile-link:focus-visible {
+  outline: 2px solid #f9b94a;
+  outline-offset: 2px;
+}
+
+/* An unavailable tile looks like XP's inactive window. */
+.retro-theme .xp-tile-disabled {
+  background-image: linear-gradient(#7a96df, #7a96df);
+  box-shadow: 0 0 0 1px #6d88cf, 3px 3px 0 rgb(0 0 0 / 0.35);
+}
+
+.retro-theme .xp-tile-disabled .win-titlebar {
+  background: linear-gradient(to bottom, #9db9eb 0%, #7f9de0 10%, #7a96df 90%, #6d88cf 100%);
+}
+
+.retro-theme .xp-tile-disabled .xp-tile-icon {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+
+.retro-theme .xp-tile-disabled .MuiTypography-root {
+  color: #5c5a4e;
 }

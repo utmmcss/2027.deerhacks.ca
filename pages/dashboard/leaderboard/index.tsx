@@ -1,31 +1,18 @@
-import Head from 'next/head'
-
 import Alert from '@mui/material/Alert'
 import Avatar from '@mui/material/Avatar'
 import Box from '@mui/material/Box'
-import Container from '@mui/material/Container'
+import CircularProgress from '@mui/material/CircularProgress'
 import Grid from '@mui/material/Grid'
-import Paper from '@mui/material/Paper'
 import Typography from '@mui/material/Typography'
 
-import FullPageSpinner from '@/components/Shared/FullPageSpinner'
-import Navbar from '@/components/Shared/Navbar'
-import Starfield from '@/components/Shared/Starfield'
+import DashboardLayout from '@/components/Dashboard/DashboardLayout'
+import PageWindow from '@/components/Dashboard/PageWindow'
 import { useAuth } from '@/contexts/Auth'
 import { useFeatureToggle } from '@/contexts/FeatureToggle'
 import { useLeaderboard } from '@/hooks/Leaderboard/useLeaderboard'
 import { useLeaderboardRecent } from '@/hooks/Leaderboard/useLeaderboardRecent'
 import Error401Page from '@/pages/401'
 import Error404Page from '@/pages/404'
-
-const glass = {
-  p: '1.5rem',
-  borderRadius: '1.5rem',
-  backgroundColor: 'rgba(12, 14, 20, 0.35)',
-  border: '1px solid rgba(255, 255, 255, 0.08)',
-  backdropFilter: 'blur(18px)',
-  WebkitBackdropFilter: 'blur(18px)',
-}
 
 const timeAgo = (iso: string) => {
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000)
@@ -50,7 +37,7 @@ const LeaderboardPage = () => {
 
   if (!toggles.dashboard) return <Error404Page />
   if (!loading && !authenticated) return <Error401Page />
-  if (loading) return <FullPageSpinner />
+  if (loading) return <DashboardLayout title="Leaderboard" loading />
 
   const resp = board.data
   const top = resp?.top
@@ -61,17 +48,21 @@ const LeaderboardPage = () => {
   // Keep showing the last good board if a later poll fails
   if (board.isError && !resp) {
     body = (
-      <Paper sx={{ ...glass, textAlign: 'center' }}>
+      <div className="py-8 text-center">
         <Typography>Leaderboard isn&apos;t ready yet. It will retry in a few seconds.</Typography>
-      </Paper>
+      </div>
     )
   } else if (!resp) {
-    body = <FullPageSpinner />
+    body = (
+      <div className="flex justify-center py-8">
+        <CircularProgress />
+      </div>
+    )
   } else if (!resp.visible && !top) {
     body = (
-      <Paper sx={{ ...glass, textAlign: 'center' }}>
+      <div className="py-8 text-center">
         <Typography variant="h5">Leaderboard opens soon</Typography>
-      </Paper>
+      </div>
     )
   } else {
     body = (
@@ -84,7 +75,7 @@ const LeaderboardPage = () => {
         <Grid container spacing={3}>
           <Grid item xs={12} md={8}>
             {me && (
-              <Paper sx={{ ...glass, mb: 2 }}>
+              <div className="win-field mb-4 !p-4">
                 <Typography variant="overline" color="text.secondary">
                   Your rank
                 </Typography>
@@ -94,9 +85,9 @@ const LeaderboardPage = () => {
                 <Typography color="text.secondary">
                   {me.points} pts · {me.connections} connections
                 </Typography>
-              </Paper>
+              </div>
             )}
-            <Paper sx={glass}>
+            <div className="win-field !p-4">
               <Typography variant="h6" mb={1}>
                 Top 20
               </Typography>
@@ -125,10 +116,10 @@ const LeaderboardPage = () => {
               ) : (
                 <Typography color="text.secondary">No one has scored yet.</Typography>
               )}
-            </Paper>
+            </div>
           </Grid>
           <Grid item xs={12} md={4}>
-            <Paper sx={glass}>
+            <div className="win-field !p-4">
               <Typography variant="h6" mb={1}>
                 Recent claims
               </Typography>
@@ -156,7 +147,7 @@ const LeaderboardPage = () => {
               ) : (
                 <Typography color="text.secondary">No claims yet.</Typography>
               )}
-            </Paper>
+            </div>
           </Grid>
         </Grid>
       </>
@@ -164,30 +155,11 @@ const LeaderboardPage = () => {
   }
 
   return (
-    <>
-      <Head>
-        <title>Leaderboard | DeerHacks</title>
-      </Head>
-      <Box component="main" sx={{ position: 'relative', minHeight: 'var(--screen-h)' }}>
-        <Starfield />
-        <Container
-          maxWidth="xl"
-          sx={{
-            minHeight: 'var(--screen-h)',
-            flexDirection: 'column',
-            py: '2rem',
-            position: 'relative',
-            zIndex: 1,
-          }}
-        >
-          <Navbar />
-          <Typography variant="h4" sx={{ my: 3 }}>
-            Leaderboard
-          </Typography>
-          {body}
-        </Container>
-      </Box>
-    </>
+    <DashboardLayout title="Leaderboard">
+      <PageWindow title="Leaderboard" bodyClassName="p-3 sm:p-5">
+        {body}
+      </PageWindow>
+    </DashboardLayout>
   )
 }
 

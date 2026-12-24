@@ -1,13 +1,10 @@
-import Head from 'next/head'
 import { useSearchParams } from 'next/navigation'
 import { useRouter } from 'next/router'
 import { Dispatch, SetStateAction, Suspense, useCallback, useEffect, useState } from 'react'
 
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Container from '@mui/material/Container'
 import Divider from '@mui/material/Divider'
-import Fade from '@mui/material/Fade'
 import TextField from '@mui/material/TextField'
 import ToggleButton from '@mui/material/ToggleButton'
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup'
@@ -19,13 +16,13 @@ import {
   GridRowSelectionModel,
 } from '@mui/x-data-grid'
 
+import DashboardLayout from '@/components/Dashboard/DashboardLayout'
 import Modal from '@/components/Dashboard/Modal'
+import PageWindow from '@/components/Dashboard/PageWindow'
 import FormReview from '@/components/Dashboard/RegistrationForms/Review'
 import { getColumns, getRows } from '@/components/Dashboard/UsersTableComponents/tableDefinitions'
 import TableFooter from '@/components/Dashboard/UsersTableComponents/TableFooter'
 import TableToolbar from '@/components/Dashboard/UsersTableComponents/TableToolbar'
-import BackButton from '@/components/Shared/BackButton'
-import FullPageSpinner from '@/components/Shared/FullPageSpinner'
 import { useAPI } from '@/contexts/API'
 import { useAuth } from '@/contexts/Auth'
 import { useFeatureToggle } from '@/contexts/FeatureToggle'
@@ -54,7 +51,7 @@ const PointsSection = ({ discordId }: PointsSectionProps) => {
   const [mode, setMode] = useState<'add' | 'deduct'>('deduct')
   const [amount, setAmount] = useState('')
   const [adjType, setAdjType] = useState<'manual_adjustment' | 'prize_redemption'>(
-    'manual_adjustment'
+    'manual_adjustment',
   )
   const [reason, setReason] = useState('')
 
@@ -72,13 +69,12 @@ const PointsSection = ({ discordId }: PointsSectionProps) => {
           api.queryClient.invalidateQueries({ queryKey: ['userPointsGet'] })
           api.queryClient.invalidateQueries({ queryKey: ['userList'] })
         },
-      }
+      },
     )
   }
 
   return (
-    <Box component="div" mt={2}>
-      <Divider sx={{ my: 2 }} />
+    <Box component="div">
       <Typography variant="h6" mb={1}>
         Workshop Points
       </Typography>
@@ -98,8 +94,7 @@ const PointsSection = ({ discordId }: PointsSectionProps) => {
               </Typography>
               {data.redemptions.map((r, i) => (
                 <Typography key={i} variant="body2" color="text.secondary">
-                  +{r.points_awarded} — {r.event_title} (
-                  {new Date(r.redeemed_at).toLocaleString()})
+                  +{r.points_awarded} — {r.event_title} ({new Date(r.redeemed_at).toLocaleString()})
                 </Typography>
               ))}
             </Box>
@@ -122,7 +117,9 @@ const PointsSection = ({ discordId }: PointsSectionProps) => {
       )}
       <Divider sx={{ my: 2 }} />
       <Box component="div" display="flex" alignItems="center" gap={2} mb={1}>
-        <Typography variant="subtitle1">{mode === 'add' ? 'Add Points' : 'Deduct Points'}</Typography>
+        <Typography variant="subtitle1">
+          {mode === 'add' ? 'Add Points' : 'Deduct Points'}
+        </Typography>
         <ToggleButtonGroup
           value={mode}
           exclusive
@@ -133,7 +130,7 @@ const PointsSection = ({ discordId }: PointsSectionProps) => {
           <ToggleButton value="deduct">Deduct</ToggleButton>
         </ToggleButtonGroup>
       </Box>
-      <Box component="div" display="flex" gap={1} flexWrap="wrap" alignItems="flex-start">
+      <Box component="div" display="flex" gap={1} rowGap={2} flexWrap="wrap" alignItems="flex-start">
         <TextField
           label="Points"
           value={amount}
@@ -147,9 +144,7 @@ const PointsSection = ({ discordId }: PointsSectionProps) => {
           select
           label="Type"
           value={adjType}
-          onChange={(e) =>
-            setAdjType(e.target.value as 'manual_adjustment' | 'prize_redemption')
-          }
+          onChange={(e) => setAdjType(e.target.value as 'manual_adjustment' | 'prize_redemption')}
           size="small"
           sx={{ width: 200 }}
           SelectProps={{ native: true }}
@@ -311,7 +306,7 @@ const UsersTable = (props: Props) => {
       },
       {
         onSuccess: (data) => setAllSelectedIds(data.ids),
-      }
+      },
     )
   }, [selectAll.mutate, queryParams])
 
@@ -452,7 +447,7 @@ const UsersTableLoader = () => {
       const search = props.search ?? curr.search
 
       const state = `page=${page}&app=${full}&statuses=${statuses.join(
-        ','
+        ',',
       )}&internal_statuses=${internal_statuses.join(',')}&search=${search}`
 
       localStorage.setItem('deerhacks-user-list', state)
@@ -522,7 +517,7 @@ const UsersTableLoader = () => {
         internal_statuses: (tempParams.internal_statuses ?? '')
           .split(',')
           .filter(
-            (status) => userStatuses.includes(status as UserStatus) || status === 'empty'
+            (status) => userStatuses.includes(status as UserStatus) || status === 'empty',
           ) as UserStatus[],
         search: tempParams.search ?? '',
       })
@@ -541,39 +536,29 @@ const UsersTableLoader = () => {
 
   if (isError) return <Error500Page />
 
+  if (loading || !authenticated || !user || !paramsObtained) {
+    return <DashboardLayout title="Users Table" loading />
+  }
+
   return (
-    <>
-      <Head>
-        <title>Users Table | DeerHacks</title>
-      </Head>
-      {loading || !authenticated || !user || !paramsObtained ? (
-        <FullPageSpinner />
-      ) : (
-        <Fade in timeout={1000}>
-          <Container
-            maxWidth={fullWidth ? false : 'lg'}
-            sx={{ minHeight: 'var(--screen-h)', flexDirection: 'column', justifyContent: 'start' }}
-          >
-            <BackButton navbar text="Dashboard" href="/dashboard" />
-            <Typography variant="h1">Users Table</Typography>
-            <UsersTable
-              isLoading={isFetching || isUpdating}
-              dataFetched={!isFetching && !!data}
-              data={data?.users ?? []}
-              updateReq={updateReq}
-              setUpdateReq={setUpdateReq}
-              queryParams={params}
-              applyFilters={applyFilters}
-              totalUsers={data?.pagination.total_users ?? 0}
-              fullWidth={fullWidth}
-              setFullWidth={setFullWidth}
-              onSave={() => userUpdateBatch(updateReq)}
-              userStatus={user.status}
-            />
-          </Container>
-        </Fade>
-      )}
-    </>
+    <DashboardLayout title="Users Table" maxWidth={fullWidth ? false : 1200}>
+      <PageWindow title="Users Table">
+        <UsersTable
+          isLoading={isFetching || isUpdating}
+          dataFetched={!isFetching && !!data}
+          data={data?.users ?? []}
+          updateReq={updateReq}
+          setUpdateReq={setUpdateReq}
+          queryParams={params}
+          applyFilters={applyFilters}
+          totalUsers={data?.pagination.total_users ?? 0}
+          fullWidth={fullWidth}
+          setFullWidth={setFullWidth}
+          onSave={() => userUpdateBatch(updateReq)}
+          userStatus={user.status}
+        />
+      </PageWindow>
+    </DashboardLayout>
   )
 }
 

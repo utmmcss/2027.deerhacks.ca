@@ -1,10 +1,7 @@
-import Card from '@mui/material/Card'
-import CardActionArea from '@mui/material/CardActionArea'
-import CardContent from '@mui/material/CardContent'
 import Icon from '@mui/material/Icon'
 import Typography from '@mui/material/Typography'
 
-import theme from '@/styles/theme'
+import TileWindow from '@/components/Dashboard/TileWindow'
 
 const DevpostIcon = () => {
   return (
@@ -18,34 +15,21 @@ const TileDevpost = () => {
   const devpostLink = process.env.NEXT_PUBLIC_DEVPOST_URL ?? ''
 
   return (
-    <Card variant={!devpostLink ? 'outlined' : 'elevation'}>
-      <CardActionArea
-        rel="noopener"
-        href={devpostLink}
-        target="_blank"
-        disabled={!devpostLink}
-        {...(devpostLink && { sx: { background: theme.palette.secondary.main } })}
-      >
-        <CardContent>
-          <Typography
-            variant="h3"
-            display="flex"
-            alignItems="center"
-            gap="0.5rem"
-            gutterBottom
-            color={!devpostLink ? 'text.disabled' : '#003E54'}
-          >
-            <Icon fontSize="inherit">
-              <DevpostIcon />
-            </Icon>
-            Devpost
-          </Typography>
-          <Typography color={!devpostLink ? 'text.disabled' : '#003E54'} variant="body2">
-            {!devpostLink ? 'Coming Soon' : 'Project Submissions'}
-          </Typography>
-        </CardContent>
-      </CardActionArea>
-    </Card>
+    <TileWindow
+      title="Devpost"
+      icon={
+        <Icon fontSize="inherit" sx={{ color: '#003E54' }}>
+          <DevpostIcon />
+        </Icon>
+      }
+      href={devpostLink}
+      external
+      disabled={!devpostLink}
+    >
+      <Typography variant="body2">
+        {!devpostLink ? 'Coming Soon' : 'Project Submissions'}
+      </Typography>
+    </TileWindow>
   )
 }
 

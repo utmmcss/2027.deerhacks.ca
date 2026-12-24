@@ -14,7 +14,7 @@ const LoadingButton = (props: Props) => {
       variant={buttonProps?.variant || 'contained'}
       disabled={!!buttonProps?.disabled || loading}
       size={buttonProps?.size || 'small'}
-      sx={{ position: 'relative', p: '0.5rem 1rem', ...buttonProps?.sx }}
+      sx={{ position: 'relative', ...buttonProps?.sx }}
     >
       {children}
       {loading && <CircularProgress size="1.5rem" sx={{ position: 'absolute' }} />}

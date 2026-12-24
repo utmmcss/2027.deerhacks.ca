@@ -1,6 +1,5 @@
-import Link from 'next/link'
-
 import { EVENT_DATE_LABEL, SCHEDULE_TRACKS } from '../content'
+import { PopupLink } from '../Popups'
 import { Window } from '../win95'
 
 const ScheduleTape = () => (
@@ -19,9 +18,9 @@ const ScheduleTape = () => (
         </ul>
       </div>
       <p className="m-0 mb-3">Pop in the tape for the full schedule.</p>
-      <Link href="/schedule" className="win-btn no-underline">
+      <PopupLink name="schedule" className="win-btn no-underline">
         Full schedule
-      </Link>
+      </PopupLink>
     </Window>
   </div>
 )

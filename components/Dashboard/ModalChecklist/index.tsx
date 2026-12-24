@@ -38,24 +38,14 @@ const ModalChecklist = (props: Props) => {
           m: '1rem',
           maxHeight: 'calc(100% - 2rem)',
           width: 'calc(100% - 2rem)',
-          backgroundImage:
-            'radial-gradient(circle farthest-side at 70% 82%, rgb(255 0 33 / 17%), rgba(255, 255, 255, 0) 67%),radial-gradient(circle farthest-side at 58% 0%, rgb(147 0 255 / 20%), rgba(255, 255, 255, 0) 82%),radial-gradient(circle farthest-side at 48% 29%, rgb(222 162 0 / 24%), rgba(255, 255, 255, 0) 65%),radial-gradient(circle farthest-side at 24% 80%, rgb(0 255 158 / 5%), rgba(255, 255, 255, 0) 54%),linear-gradient(hsl(225 6% 10% / 1), #202124)',
         },
       }}
       fullWidth
       maxWidth="xs"
       keepMounted
     >
-      <DialogTitle sx={{ m: 0, p: 2 }}>DH Checklist</DialogTitle>
-      <IconButton
-        onClick={() => setOpen(false)}
-        sx={{
-          position: 'absolute',
-          right: 8,
-          top: 12,
-          color: 'text.secondary',
-        }}
-      >
+      <DialogTitle>DH Checklist</DialogTitle>
+      <IconButton onClick={() => setOpen(false)} aria-label="Close">
         <CloseIcon />
       </IconButton>
       <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: '1rem', p: '1rem' }}>

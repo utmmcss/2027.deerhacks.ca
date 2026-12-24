@@ -1,15 +1,10 @@
-import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { useEffect, useRef, useState } from 'react'
 
-import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
-import Box from '@mui/material/Box'
-import Button from '@mui/material/Button'
-import CircularProgress from '@mui/material/CircularProgress'
-import Container from '@mui/material/Container'
-import Typography from '@mui/material/Typography'
-
+import DesktopScreen from '@/components/Retro/DesktopScreen'
+import LoadingDialog from '@/components/Retro/LoadingDialog'
+import MessageBox from '@/components/Retro/MessageBox'
+import type { MessageKind } from '@/components/Retro/MessageIcon'
 import { useAuth } from '@/contexts/Auth'
 import { useWorkshopClaim } from '@/hooks/Workshop/useWorkshopClaim'
 
@@ -21,9 +16,35 @@ type SuccessResult = {
   event_title: string
 }
 
+const PROBLEMS: Record<
+  Exclude<ClaimState, 'loading' | 'success'>,
+  { kind: MessageKind; heading: string; text: string }
+> = {
+  already_claimed: {
+    kind: 'warning',
+    heading: 'Already Claimed',
+    text: 'You have already claimed points for this workshop.',
+  },
+  expired: {
+    kind: 'error',
+    heading: 'Invalid QR Code',
+    text: 'Please scan the code shown on screen.',
+  },
+  inactive: {
+    kind: 'error',
+    heading: 'Not Active',
+    text: 'This workshop is not currently active for point claiming.',
+  },
+  error: {
+    kind: 'error',
+    heading: 'Something went wrong',
+    text: 'Please try scanning the QR code again.',
+  },
+}
+
 const ClaimPage = () => {
   const router = useRouter()
-  const { user, loading, authenticated } = useAuth()
+  const { loading, authenticated } = useAuth()
   const { mutate: claim } = useWorkshopClaim()
   const [state, setState] = useState<ClaimState>('loading')
   const [result, setResult] = useState<SuccessResult | null>(null)
@@ -72,129 +93,32 @@ const ClaimPage = () => {
   }, [router.isReady, authenticated, event_id, token])
 
   const renderContent = () => {
-    switch (state) {
-      case 'loading':
-        return (
-          <Box component="div" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-            <CircularProgress />
-            <Typography color="text.secondary">Claiming your points...</Typography>
-          </Box>
-        )
+    if (state === 'loading') return <LoadingDialog text="Claiming your points…" />
 
-      case 'success':
-        return (
-          <Box component="div" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, textAlign: 'center' }}>
-            <CheckCircleOutlineIcon sx={{ fontSize: 72, color: 'success.main' }} />
-            <Typography variant="h5" fontWeight="bold">
-              Points Claimed!
-            </Typography>
-            <Typography variant="body1" color="text.secondary">
-              {result?.event_title}
-            </Typography>
-            <Typography variant="h3" color="success.main" fontWeight="bold">
-              +{result?.points_awarded} pts
-            </Typography>
-            <Typography color="text.secondary">
-              Your total: <strong>{result?.total_points} pts</strong>
-            </Typography>
-            <Button
-              variant="contained"
-              onClick={() => router.push('/dashboard')}
-              sx={{ mt: 2 }}
-            >
-              Back to Dashboard
-            </Button>
-          </Box>
-        )
-
-      case 'already_claimed':
-        return (
-          <Box component="div" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, textAlign: 'center' }}>
-            <ErrorOutlineIcon sx={{ fontSize: 72, color: 'warning.main' }} />
-            <Typography variant="h5" fontWeight="bold">
-              Already Claimed
-            </Typography>
-            <Typography color="text.secondary">
-              You have already claimed points for this workshop.
-            </Typography>
-            <Button variant="outlined" onClick={() => router.push('/dashboard')} sx={{ mt: 2 }}>
-              Back to Dashboard
-            </Button>
-          </Box>
-        )
-
-      case 'expired':
-        return (
-          <Box component="div" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, textAlign: 'center' }}>
-            <ErrorOutlineIcon sx={{ fontSize: 72, color: 'error.main' }} />
-            <Typography variant="h5" fontWeight="bold">
-              Invalid QR Code
-            </Typography>
-            <Typography color="text.secondary">
-              Please scan the code shown on screen.
-            </Typography>
-          </Box>
-        )
-
-      case 'inactive':
-        return (
-          <Box component="div" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, textAlign: 'center' }}>
-            <ErrorOutlineIcon sx={{ fontSize: 72, color: 'error.main' }} />
-            <Typography variant="h5" fontWeight="bold">
-              Not Active
-            </Typography>
-            <Typography color="text.secondary">
-              This workshop is not currently active for point claiming.
-            </Typography>
-          </Box>
-        )
-
-      default:
-        return (
-          <Box component="div" sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, textAlign: 'center' }}>
-            <ErrorOutlineIcon sx={{ fontSize: 72, color: 'error.main' }} />
-            <Typography variant="h5" fontWeight="bold">
-              Something went wrong
-            </Typography>
-            <Typography color="text.secondary">
-              Please try scanning the QR code again.
-            </Typography>
-          </Box>
-        )
+    const box = {
+      title: 'Claim Points',
+      actions: [{ label: 'Back to Dashboard', href: '/dashboard' }],
     }
+    if (state === 'success')
+      return (
+        <MessageBox {...box} kind="success" heading="Points Claimed!">
+          <p className="m-0">{result?.event_title}</p>
+          <p className="m-0 my-2 text-xl font-bold text-[#1a7a2e]">+{result?.points_awarded} pts</p>
+          <p className="m-0">
+            Your total: <strong>{result?.total_points} pts</strong>
+          </p>
+        </MessageBox>
+      )
+
+    const { kind, heading, text } = PROBLEMS[state]
+    return (
+      <MessageBox {...box} kind={kind} heading={heading}>
+        <p className="m-0">{text}</p>
+      </MessageBox>
+    )
   }
 
-  return (
-    <>
-      <Head>
-        <title>Claim Points | DeerHacks</title>
-      </Head>
-      <Container
-        maxWidth={false}
-        sx={{
-          minHeight: 'var(--screen-h)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          background: 'linear-gradient(#202124, #202124)',
-        }}
-      >
-        <Box
-          component="div"
-          sx={{
-            background: 'rgba(255,255,255,0.05)',
-            border: '1px solid rgba(255,255,255,0.1)',
-            borderRadius: '1.5rem',
-            p: '2.5rem',
-            maxWidth: 400,
-            width: '100%',
-          }}
-        >
-          {renderContent()}
-        </Box>
-      </Container>
-    </>
-  )
+  return <DesktopScreen title="Claim Points">{renderContent()}</DesktopScreen>
 }
 
 export default ClaimPage

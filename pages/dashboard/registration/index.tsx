@@ -1,17 +1,17 @@
-import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { Suspense, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 
 import Accordion from '@mui/material/Accordion'
 import AccordionDetails from '@mui/material/AccordionDetails'
-import Container from '@mui/material/Container'
-import Fade from '@mui/material/Fade'
+import Button from '@mui/material/Button'
 import Grid from '@mui/material/Grid'
 import Typography from '@mui/material/Typography'
 import useMediaQuery from '@mui/material/useMediaQuery'
 
+import DashboardLayout from '@/components/Dashboard/DashboardLayout'
 import Modal from '@/components/Dashboard/Modal'
+import PageWindow from '@/components/Dashboard/PageWindow'
 import AboutYou from '@/components/Dashboard/RegistrationForms/AboutYou'
 import ArchetypeForm from '@/components/Dashboard/RegistrationForms/Archetype'
 import DeerhacksForm from '@/components/Dashboard/RegistrationForms/Deerhacks'
@@ -22,10 +22,9 @@ import RegistrationDrawer from '@/components/Dashboard/RegistrationForms/Registr
 import RegistrationStepper from '@/components/Dashboard/RegistrationForms/RegistrationStepper'
 import FormReview from '@/components/Dashboard/RegistrationForms/Review'
 import { useScreen } from '@/components/Monitor/ScreenContext'
+import DesktopScreen from '@/components/Retro/DesktopScreen'
+import MessageBox from '@/components/Retro/MessageBox'
 import ApplicationsPaused from '@/components/Shared/ApplicationsPaused'
-import BackButton from '@/components/Shared/BackButton'
-import FullPageLoader from '@/components/Shared/FullPageLoader'
-import FullPageSpinner from '@/components/Shared/FullPageSpinner'
 import { useAuth } from '@/contexts/Auth'
 import { useFeatureToggle } from '@/contexts/FeatureToggle'
 import { useToast } from '@/contexts/Toast'
@@ -84,7 +83,13 @@ const Registration = (props: Props) => {
     },
     Experience: {
       heading: 'Experience',
-      subHeadings: ['Education', 'Hackathon Experience', 'Professional Links', 'Topics of Interest', 'Resume'],
+      subHeadings: [
+        'Education',
+        'Hackathon Experience',
+        'Professional Links',
+        'Topics of Interest',
+        'Resume',
+      ],
       form: useForm<ExperienceZodForm>({
         mode: 'onChange',
         resolver: zodResolver(experienceZodForm),
@@ -167,31 +172,31 @@ const Registration = (props: Props) => {
       case 'AboutYou':
         updatedApp = formToAppMap[currentStep](
           formSections[currentStep].form.getValues(),
-          application
+          application,
         )
         break
       case 'Experience':
         updatedApp = formToAppMap[currentStep](
           formSections[currentStep].form.getValues(),
-          application
+          application,
         )
         break
       case 'OpenEndedResponses':
         updatedApp = formToAppMap[currentStep](
           formSections[currentStep].form.getValues(),
-          application
+          application,
         )
         break
       case 'DeerHacks':
         updatedApp = formToAppMap[currentStep](
           formSections[currentStep].form.getValues(),
-          application
+          application,
         )
         break
       case 'Archetype':
         updatedApp = formToAppMap[currentStep](
           formSections[currentStep].form.getValues(),
-          application
+          application,
         )
         break
     }
@@ -253,7 +258,7 @@ const Registration = (props: Props) => {
   }, [unsavedChanges])
 
   return (
-    <Grid container flexGrow={1} spacing={4}>
+    <Grid container spacing={3} pb={{ xs: '5rem', md: 0 }}>
       {!isMobile && (
         <RegistrationStepper
           activeStep={activeStep}
@@ -293,19 +298,15 @@ const Registration = (props: Props) => {
               key={section}
               sx={{
                 width: '100%',
-                padding: '1rem',
-                borderRadius: '1rem',
-                transition: activeStep === i ? '0.5s all ease' : 'none',
                 opacity: activeStep === i ? '1' : '0',
-                background: 'rgba(30, 30, 35, 0.5)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
-                border: '1px solid rgba(255, 255, 255, 0.06)',
-                boxShadow: activeStep === i ? '0px 0px 16px 0px #ffffff40' : 'transparent',
-                ...(activeStep !== i && { height: 0, paddingY: 0 }),
+                background: 'transparent',
+                border: 0,
+                boxShadow: 'none',
+                '&::before': { display: 'none' },
+                ...(activeStep !== i && { height: 0 }),
               }}
             >
-              <AccordionDetails sx={{ px: { xs: 0, md: '1rem' } }}>
+              <AccordionDetails sx={{ px: 0 }}>
                 {i === activeStep && (
                   <>
                     {section === 'AboutYou' && (
@@ -364,6 +365,11 @@ const Registration = (props: Props) => {
             </Accordion>
           )
         })}
+        {activeStep > 0 && (
+          <Button onClick={() => handleAccordionChange(activeStep - 1)} disabled={isLoading}>
+            &lt; Back
+          </Button>
+        )}
       </Grid>
       <Suspense>
         <Modal
@@ -420,13 +426,16 @@ const RegistrationLoader = () => {
 
   if (user?.status && !allowedStatuses.includes(user.status)) {
     return (
-      <FullPageLoader
-        show
-        pulse={false}
-        text="User unauthorized to register."
-        buttonText="Go Back"
-        buttonLink="/dashboard"
-      />
+      <DesktopScreen title="Registration">
+        <MessageBox
+          title="Registration"
+          kind="error"
+          heading="Unauthorized"
+          actions={[{ label: 'Go Back', href: '/dashboard' }]}
+        >
+          <p className="m-0">User unauthorized to register.</p>
+        </MessageBox>
+      </DesktopScreen>
     )
   }
 
@@ -440,55 +449,28 @@ const RegistrationLoader = () => {
 
   if (applicationError || resumeError) return <Error500Page />
 
+  if (loading || !authenticated || !user || applicationLoading || resumeLoading) {
+    return <DashboardLayout title="Registration" loading />
+  }
+
+  const application = {
+    ...applicationData.application,
+    resume_file_name: '',
+    resume_link: '',
+    resume_update_count: 0,
+    ...(resumeData && { ...resumeData }),
+  }
+
   return (
-    <>
-      <Head>
-        <title>Registration | DeerHacks</title>
-      </Head>
-      {loading || !authenticated || !user || applicationLoading || resumeLoading ? (
-        <FullPageSpinner />
-      ) : (
-        <Fade in timeout={1000}>
-          <Container
-            sx={{ minHeight: 'var(--screen-h)', flexDirection: 'column', justifyContent: 'space-between' }}
-          >
-            <BackButton navbar text="Dashboard" href="/dashboard" />
-            <Typography
-              variant="h1"
-              display="flex"
-              alignItems="center"
-              textAlign="left"
-              gap="0.5rem"
-            >
-              My Application
-            </Typography>
-            {user.status === 'registering' ? (
-              <Registration
-                user={user}
-                savedApplication={{
-                  ...applicationData.application,
-                  resume_file_name: '',
-                  resume_link: '',
-                  resume_update_count: 0,
-                  ...(resumeData && { ...resumeData }),
-                }}
-              />
-            ) : (
-              <FormReview
-                user={user}
-                application={{
-                  ...applicationData.application,
-                  resume_file_name: '',
-                  resume_link: '',
-                  resume_update_count: 0,
-                  ...(resumeData && { ...resumeData }),
-                }}
-              />
-            )}
-          </Container>
-        </Fade>
-      )}
-    </>
+    <DashboardLayout title="Registration">
+      <PageWindow title="My Application" bodyClassName="p-3 sm:p-5">
+        {user.status === 'registering' ? (
+          <Registration user={user} savedApplication={application} />
+        ) : (
+          <FormReview user={user} application={application} />
+        )}
+      </PageWindow>
+    </DashboardLayout>
   )
 }
 

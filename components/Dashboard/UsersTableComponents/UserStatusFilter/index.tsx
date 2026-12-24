@@ -37,8 +37,8 @@ const UserStatusFilter = (props: StatusSelectProps) => {
                   key={value}
                   label={value}
                   style={{
-                    borderColor: '#ffffffDD',
-                    backgroundColor: '#ffffff11',
+                    borderColor: '#3d3d3dDD',
+                    backgroundColor: '#3d3d3d11',
                   }}
                 />
               ) : (
@@ -72,7 +72,7 @@ const UserStatusFilter = (props: StatusSelectProps) => {
       <Divider />
       {hasEmpty && (
         <MenuItem value="empty">
-          <Checkbox checked={values.includes('empty')} style={{ color: '#ffffff' }} />
+          <Checkbox checked={values.includes('empty')} style={{ color: '#3d3d3d' }} />
           empty (no internal status)
         </MenuItem>
       )}

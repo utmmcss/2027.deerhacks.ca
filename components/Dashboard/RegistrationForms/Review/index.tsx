@@ -200,7 +200,7 @@ type FieldReviewProps =
 const FieldReview = (props: FieldReviewProps) => {
   const { name, value, valueNode, isList = false } = props
   return (
-    <Box component="div" display="flex" flexDirection="column">
+    <Box component="div" display="flex" flexDirection="column" sx={{ overflowWrap: 'anywhere' }}>
       <Typography>{name}</Typography>
       <Box component="div" display="flex" gap="1rem">
         {valueNode ? (
@@ -208,7 +208,7 @@ const FieldReview = (props: FieldReviewProps) => {
         ) : value && value.trim() ? (
           <Typography
             variant="h3"
-            {...(isList && { whiteSpace: 'pre' })}
+            {...(isList && { whiteSpace: 'pre-wrap' })}
             textOverflow="ellipsis"
             style={{ overflowWrap: 'anywhere' }}
           >

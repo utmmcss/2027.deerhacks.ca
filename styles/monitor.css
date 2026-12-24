@@ -210,9 +210,8 @@ html:has(.retro-theme) .power-off {
   animation: boot-out var(--boot-out-dur) linear var(--boot-out-delay) both;
 }
 
-/* Shared with FullPageLoader (error/offline pages): same circuit traces and dot grid as the retro desktop. */
-.boot-screen,
-.dh-loader {
+/* Circuit traces and dot grid. */
+.boot-screen {
   overflow: hidden;
   background-color: #07060b;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' fill='none' stroke='%2300e5ff' stroke-opacity='.08' stroke-width='1.5'%3E%3Cpath d='M0 40h70l20 20h60l20-20h70M40 0v90l20 20v130M200 240v-70l-20-20H110M240 130h-40l-20 20'/%3E%3C/svg%3E"),
@@ -220,11 +219,6 @@ html:has(.retro-theme) .power-off {
   background-size: 240px 240px, 24px 24px;
   background-position: center;
   color: #e6e1f5;
-}
-
-/* Keep the loader's content above the grain. */
-.dh-loader > * {
-  position: relative;
 }
 
 /* Film grain, as .retro-overlay-grain. */

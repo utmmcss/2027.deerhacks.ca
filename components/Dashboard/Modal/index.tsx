@@ -50,16 +50,11 @@ const Modal = (props: Props) => {
       maxWidth="sm"
       {...dialogProps}
     >
-      <DialogTitle sx={{ m: 0, p: 2, textAlign: 'start' }}>{title}</DialogTitle>
+      <DialogTitle>{title}</DialogTitle>
       <IconButton
         onClick={onClose}
-        sx={{
-          position: 'absolute',
-          right: 8,
-          top: 12,
-          color: 'text.secondary',
-          ...iconButtonSX,
-        }}
+        aria-label="Close"
+        sx={iconButtonSX && { position: 'absolute', ...iconButtonSX }}
       >
         <CloseIcon />
       </IconButton>
@@ -69,7 +64,11 @@ const Modal = (props: Props) => {
         {...(!primaryButton && !secondaryButton && { sx: { p: 0 } })}
       >
         {secondaryButton && (
-          <LoadingButton variant="text" loading={!!secondaryButton.loading} {...secondaryButton}>
+          <LoadingButton
+            variant="outlined"
+            loading={!!secondaryButton.loading}
+            {...secondaryButton}
+          >
             {secondaryButton.text}
           </LoadingButton>
         )}

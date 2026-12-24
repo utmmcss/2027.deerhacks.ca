@@ -1,4 +1,3 @@
-import Head from 'next/head'
 import { useState } from 'react'
 
 import AddIcon from '@mui/icons-material/Add'
@@ -7,17 +6,15 @@ import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
 import CircularProgress from '@mui/material/CircularProgress'
-import Container from '@mui/material/Container'
-import Fade from '@mui/material/Fade'
 import FormControlLabel from '@mui/material/FormControlLabel'
 import Pagination from '@mui/material/Pagination'
 import Stack from '@mui/material/Stack'
 import Switch from '@mui/material/Switch'
 import Typography from '@mui/material/Typography'
 
+import DashboardLayout from '@/components/Dashboard/DashboardLayout'
+import PageWindow from '@/components/Dashboard/PageWindow'
 import ScheduleEventCard from '@/components/Dashboard/ScheduleEventCard'
-import BackButton from '@/components/Shared/BackButton'
-import FullPageSpinner from '@/components/Shared/FullPageSpinner'
 import { useAuth } from '@/contexts/Auth'
 import { useAdminEventCreate } from '@/hooks/Admin/useAdminEventCreate'
 import { useAdminEventDelete } from '@/hooks/Admin/useAdminEventDelete'
@@ -81,7 +78,8 @@ const ScheduleManagement = () => {
 
   const events = eventsData?.data ?? []
   const sortedEvents = [...events].sort(
-    (a, b) => new Date(a.attributes.startTime).getTime() - new Date(b.attributes.startTime).getTime()
+    (a, b) =>
+      new Date(a.attributes.startTime).getTime() - new Date(b.attributes.startTime).getTime(),
   )
   const totalPages = Math.max(1, Math.ceil(sortedEvents.length / pageSize))
   const pagedEvents = sortedEvents.slice((page - 1) * pageSize, page * pageSize)
@@ -94,121 +92,107 @@ const ScheduleManagement = () => {
     return <Error500Page />
   }
 
+  if (loading || !authenticated || !user)
+    return <DashboardLayout title="Schedule Management" loading />
+
   return (
-    <>
-      <Head>
-        <title>Schedule Management | DeerHacks</title>
-      </Head>
-      {loading || !authenticated || !user ? (
-        <FullPageSpinner />
-      ) : (
-        <Fade in timeout={1000}>
-          <Container
-            maxWidth="lg"
-            sx={{ minHeight: 'var(--screen-h)', flexDirection: 'column', justifyContent: 'start', py: 4 }}
-          >
-            <BackButton navbar text="Dashboard" href="/dashboard" />
-            <Typography variant="h1" gutterBottom>
-              Schedule Management
-            </Typography>
-
-              {/* Header Controls */}
-              <Box
-                component="div"
-                display="flex"
-                justifyContent="space-between"
-                alignItems="center"
-                mb={4}
-                flexWrap="wrap"
-                gap={2}
-              >
-                <FormControlLabel
-                  control={
-                    <Switch
-                      checked={Boolean(scheduleVisible)}
-                      onChange={handleToggleVisibility}
-                      disabled={!settingsReady || isTogglingVisibility}
-                    />
-                  }
-                  label={
-                    <Box component="span" display="flex" alignItems="center" gap={1}>
-                      {settingsLoading ? (
-                        <>
-                          <VisibilityOffIcon fontSize="small" />
-                          Loading schedule visibility...
-                        </>
-                      ) : scheduleVisible ? (
-                        <>
-                          <VisibilityIcon fontSize="small" />
-                          Schedule visible to users
-                        </>
-                      ) : (
-                        <>
-                          <VisibilityOffIcon fontSize="small" />
-                          Schedule hidden from users
-                        </>
-                      )}
-                    </Box>
-                  }
-                />
-                <Button
-                  variant="contained"
-                  startIcon={<AddIcon />}
-                  onClick={() => setShowNewEvent(true)}
-                  disabled={showNewEvent}
-                >
-                  Add Event
-                </Button>
-              </Box>
-
-              {/* Events List */}
-              {eventsLoading || settingsLoading ? (
-                <Box component="div" display="flex" justifyContent="center" py={8}>
-                  <CircularProgress />
-                </Box>
-              ) : (
-                <>
-                  {showNewEvent && (
-                    <ScheduleEventCard
-                      isNew
-                      onSave={handleCreateEvent}
-                      onCancel={() => setShowNewEvent(false)}
-                      isLoading={isCreating}
-                    />
-                  )}
-                {sortedEvents.length === 0 && !showNewEvent ? (
-                  <Box component="div" textAlign="center" py={8}>
-                    <Typography variant="body1" color="text.secondary">
-                      No events yet. Click &quot;Add Event&quot; to create one.
-                    </Typography>
-                  </Box>
+    <DashboardLayout title="Schedule Management">
+      <PageWindow title="Schedule Management" bodyClassName="p-3 sm:p-5">
+        {/* Header Controls */}
+        <Box
+          component="div"
+          display="flex"
+          justifyContent="space-between"
+          alignItems="center"
+          mb={2}
+          flexWrap="wrap"
+          gap={2}
+        >
+          <FormControlLabel
+            control={
+              <Switch
+                checked={Boolean(scheduleVisible)}
+                onChange={handleToggleVisibility}
+                disabled={!settingsReady || isTogglingVisibility}
+              />
+            }
+            label={
+              <Box component="span" display="flex" alignItems="center" gap={1}>
+                {settingsLoading ? (
+                  <>
+                    <VisibilityOffIcon fontSize="small" />
+                    Loading schedule visibility...
+                  </>
+                ) : scheduleVisible ? (
+                  <>
+                    <VisibilityIcon fontSize="small" />
+                    Schedule visible to users
+                  </>
                 ) : (
-                  pagedEvents.map((event) => (
-                    <ScheduleEventCard
-                      key={event.id}
-                      event={event}
-                      onSave={(data) => handleUpdateEvent(event.id, data)}
-                      onDelete={() => handleDeleteEvent(event.id)}
-                      isLoading={isUpdating || isDeleting}
-                    />
-                  ))
+                  <>
+                    <VisibilityOffIcon fontSize="small" />
+                    Schedule hidden from users
+                  </>
                 )}
-                {sortedEvents.length > pageSize && (
-                  <Stack direction="row" justifyContent="center" py={3}>
-                    <Pagination
-                      count={totalPages}
-                      page={page}
-                      onChange={(_, value) => setPage(value)}
-                      color="primary"
-                    />
-                  </Stack>
-                )}
-              </>
+              </Box>
+            }
+          />
+          <Button
+            variant="contained"
+            startIcon={<AddIcon />}
+            onClick={() => setShowNewEvent(true)}
+            disabled={showNewEvent}
+          >
+            Add Event
+          </Button>
+        </Box>
+
+        {/* Events List */}
+        {eventsLoading || settingsLoading ? (
+          <Box component="div" display="flex" justifyContent="center" py={8}>
+            <CircularProgress />
+          </Box>
+        ) : (
+          <>
+            {showNewEvent && (
+              <ScheduleEventCard
+                isNew
+                onSave={handleCreateEvent}
+                onCancel={() => setShowNewEvent(false)}
+                isLoading={isCreating}
+              />
             )}
-          </Container>
-        </Fade>
-      )}
-    </>
+            {sortedEvents.length === 0 && !showNewEvent ? (
+              <Box component="div" textAlign="center" py={8}>
+                <Typography variant="body1" color="text.secondary">
+                  No events yet. Click &quot;Add Event&quot; to create one.
+                </Typography>
+              </Box>
+            ) : (
+              pagedEvents.map((event) => (
+                <ScheduleEventCard
+                  key={event.id}
+                  event={event}
+                  onSave={(data) => handleUpdateEvent(event.id, data)}
+                  onDelete={() => handleDeleteEvent(event.id)}
+                  isLoading={isUpdating || isDeleting}
+                />
+              ))
+            )}
+            {sortedEvents.length > pageSize && (
+              <Stack direction="row" justifyContent="center" py={3}>
+                <Pagination
+                  count={totalPages}
+                  page={page}
+                  onChange={(_, value) => setPage(value)}
+                  color="primary"
+                />
+              </Stack>
+            )}
+          </>
+        )}
+      </PageWindow>
+    </DashboardLayout>
   )
 }
 

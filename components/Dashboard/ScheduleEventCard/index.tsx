@@ -118,8 +118,7 @@ const ScheduleEventCard = (props: Props) => {
         variant="outlined"
         sx={{
           mb: 2,
-          background: 'rgba(30, 30, 35, 0.7)',
-          backdropFilter: 'blur(20px)',
+          borderColor: '#7f9db9',
         }}
       >
         <CardContent>
@@ -143,7 +142,7 @@ const ScheduleEventCard = (props: Props) => {
               multiline
               rows={3}
             />
-            <Box component="div" display="flex" gap={2}>
+            <Box component="div" display="flex" flexDirection={{ xs: 'column', sm: 'row' }} gap={2}>
               <TextField
                 label="Start Time"
                 type="datetime-local"
@@ -162,7 +161,7 @@ const ScheduleEventCard = (props: Props) => {
                 InputLabelProps={{ shrink: true }}
               />
             </Box>
-            <Box component="div" display="flex" gap={2}>
+            <Box component="div" display="flex" flexDirection={{ xs: 'column', sm: 'row' }} gap={2}>
               <TextField
                 label="Location"
                 value={formData.location}
@@ -185,7 +184,7 @@ const ScheduleEventCard = (props: Props) => {
               inputProps={{ min: 0, step: 1 }}
               helperText="Set > 0 for workshop QR eligibility. Leave blank for 0."
             />
-            <Box component="div" display="flex" gap={2}>
+            <Box component="div" display="flex" flexDirection={{ xs: 'column', sm: 'row' }} gap={2}>
               <TextField
                 select
                 label="Host"
@@ -256,14 +255,22 @@ const ScheduleEventCard = (props: Props) => {
       variant="outlined"
       sx={{
         mb: 2,
-        background: 'rgba(30, 30, 35, 0.7)',
-        backdropFilter: 'blur(20px)',
+        borderColor: '#7f9db9',
         cursor: 'pointer',
         '&:hover': { borderColor: 'primary.main' },
       }}
       onClick={() => setExpanded(true)}
     >
-      <CardContent sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <CardContent
+        sx={{
+          display: 'flex',
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: 1,
+          justifyContent: 'space-between',
+          alignItems: 'center',
+        }}
+      >
         <Box component="div">
           <Box component="div" display="flex" alignItems="center" gap={1} mb={0.5}>
             <Typography variant="h3">{event?.attributes.title}</Typography>
@@ -285,6 +292,7 @@ const ScheduleEventCard = (props: Props) => {
                 onDelete()
               }
             }}
+            aria-label="Delete event"
             color="error"
             size="small"
           >

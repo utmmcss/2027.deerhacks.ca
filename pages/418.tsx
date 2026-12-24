@@ -1,22 +1,17 @@
-import Head from 'next/head'
+import DesktopScreen from '@/components/Retro/DesktopScreen'
+import MessageBox from '@/components/Retro/MessageBox'
 
-import FullPageLoader from '@/components/Shared/FullPageLoader'
-
-const Error418Page = () => {
-  return (
-    <>
-      <Head>
-        <title>418 | DeerHacks</title>
-      </Head>
-      <FullPageLoader
-        show
-        pulse={false}
-        text="We're still brewing up the page you're looking for."
-        buttonText="Go Home"
-        buttonLink="/"
-      />
-    </>
-  )
-}
+const Error418Page = () => (
+  <DesktopScreen title="418">
+    <MessageBox
+      title="Error 418"
+      kind="info"
+      heading="I'm a teapot"
+      actions={[{ label: 'Go Home', href: '/' }]}
+    >
+      <p className="m-0">We&apos;re still brewing up the page you&apos;re looking for.</p>
+    </MessageBox>
+  </DesktopScreen>
+)
 
 export default Error418Page

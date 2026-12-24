@@ -4,8 +4,6 @@ import Box from '@mui/material/Box'
 import TextField, { TextFieldProps } from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 
-import { base } from '@/styles/theme'
-
 type Props = {
   label: string
   name: string
@@ -30,7 +28,7 @@ const FormTextArea = (props: Props) => {
     <Box component="div" display="flex" flexDirection="column" gap="0.5rem">
       <Typography>
         {label}{' '}
-        {optional && <span style={{ color: base.palette.text.secondary }}> (Optional)</span>}
+        {optional && <span style={{ color: '#5c5a4e' }}> (Optional)</span>}
       </Typography>
       <TextField
         error={Boolean(errors[name])}

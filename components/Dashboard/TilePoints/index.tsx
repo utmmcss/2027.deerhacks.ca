@@ -2,30 +2,17 @@ import NextLink from 'next/link'
 
 import Box from '@mui/material/Box'
 import Button from '@mui/material/Button'
-import Paper from '@mui/material/Paper'
 import Skeleton from '@mui/material/Skeleton'
 import Typography from '@mui/material/Typography'
 
+import TileWindow from '@/components/Dashboard/TileWindow'
 import { useUserPoints } from '@/hooks/Workshop/useUserPoints'
 
 const TilePoints = () => {
   const { data, isLoading } = useUserPoints({ enabled: true })
 
   return (
-    <Paper
-      sx={{
-        width: '100%',
-        p: '1.5rem',
-        borderRadius: '1.5rem',
-        backgroundColor: 'rgba(12, 14, 20, 0.35)',
-        border: '1px solid rgba(255, 255, 255, 0.08)',
-        backdropFilter: 'blur(18px)',
-        WebkitBackdropFilter: 'blur(18px)',
-      }}
-    >
-      <Typography variant="h6" mb={1}>
-        Workshop Points
-      </Typography>
+    <TileWindow title="Workshop Points">
       {isLoading ? (
         <>
           <Skeleton variant="text" width={120} height={60} />
@@ -33,7 +20,7 @@ const TilePoints = () => {
         </>
       ) : (
         <>
-          <Typography variant="h3" fontWeight="bold" color="primary.main">
+          <Typography variant="h3" color="primary.main">
             {data?.total_points ?? 0} pts
           </Typography>
           {data?.redemptions && data.redemptions.length > 0 && (
@@ -66,7 +53,7 @@ const TilePoints = () => {
       >
         View leaderboard
       </Button>
-    </Paper>
+    </TileWindow>
   )
 }
 

@@ -1,8 +1,8 @@
-import NextLink from 'next/link'
-
 import { Github, Instagram, Linkedin } from 'lucide-react'
 
-const socialLinks = [
+import { PopupLink } from './Popups'
+
+export const socialLinks = [
   { icon: Instagram, href: 'https://instagram.com/deerhacks', label: 'Instagram' },
   { icon: Github, href: 'https://github.com/utmmcss', label: 'GitHub' },
   { icon: Linkedin, href: 'https://linkedin.com/company/deerhacks', label: 'LinkedIn' },
@@ -29,8 +29,8 @@ const RetroFooter = () => (
       </div>
 
       <div className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-        <NextLink href="/code" className={linkClass}>Code of Conduct</NextLink>
-        <NextLink href="/privacy" className={linkClass}>Privacy Policy</NextLink>
+        <PopupLink name="code" className={linkClass}>Code of Conduct</PopupLink>
+        <PopupLink name="privacy" className={linkClass}>Privacy Policy</PopupLink>
         <a href="https://mlh.io" target="_blank" rel="noopener noreferrer" className={linkClass}>
           MLH Guidelines
         </a>

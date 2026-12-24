@@ -29,9 +29,9 @@ const ModalTips = (props: Props) => {
   const [expanded, setExpanded] = useState<string | false>('dashboard')
   const handleChange =
     (panel: string) =>
-      ({ }, different: boolean) => {
-        setExpanded(different ? panel : false)
-      }
+    ({}, different: boolean) => {
+      setExpanded(different ? panel : false)
+    }
 
   const qrCodeEnabled = [
     'admin',
@@ -52,23 +52,13 @@ const ModalTips = (props: Props) => {
           m: '1rem',
           maxHeight: 'calc(100% - 2rem)',
           width: 'calc(100% - 2rem)',
-          backgroundImage:
-            'radial-gradient(circle closest-corner at 25% 60%, rgba(238, 39, 39, 0.25), rgba(255, 255, 255, 0)), radial-gradient(circle farthest-side at 71% 16%, rgba(154, 39, 238, 0.15), rgba(255, 255, 255, 0) 35%), radial-gradient(circle closest-corner at 32% 38%, rgba(238, 164, 39, 0.1), rgba(255, 255, 255, 0) 76%), radial-gradient(circle farthest-side at 69% 81%, rgba(255, 0, 48, 0.1), rgba(255, 255, 255, 0) 76%), linear-gradient(#202124, #202124)',
         },
       }}
       fullWidth
       maxWidth="md"
     >
-      <DialogTitle sx={{ m: 0, p: 2 }}>Tips & Help</DialogTitle>
-      <IconButton
-        onClick={() => setOpen(false)}
-        sx={{
-          position: 'absolute',
-          right: 8,
-          top: 12,
-          color: 'text.secondary',
-        }}
-      >
+      <DialogTitle>Tips & Help</DialogTitle>
+      <IconButton onClick={() => setOpen(false)} aria-label="Close">
         <CloseIcon />
       </IconButton>
       <Alert severity="info" sx={{ m: '0.5rem 1rem' }}>

@@ -2,8 +2,6 @@ import { FieldErrors } from 'react-hook-form'
 
 import TextField, { TextFieldProps } from '@mui/material/TextField'
 
-import { base } from '@/styles/theme'
-
 type Props = {
   label: string
   name: string
@@ -19,7 +17,7 @@ const FormTextField = (props: Props) => {
       label={
         <>
           {label}{' '}
-          {optional && <span style={{ color: base.palette.text.secondary }}>(Optional)</span>}
+          {optional && <span style={{ color: '#5c5a4e' }}>(Optional)</span>}
         </>
       }
       error={Boolean(errors[name])}

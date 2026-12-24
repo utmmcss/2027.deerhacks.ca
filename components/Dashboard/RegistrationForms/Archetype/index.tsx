@@ -71,7 +71,7 @@ const ArchetypeForm = (props: Props) => {
           </Typography>
         </Grid>
 
-        <Card sx={{ backgroundColor: 'rgba(255,255,255,0.05)' }}>
+        <Card sx={{ border: '1px solid #7f9db9', boxShadow: 'none' }}>
           <CardContent>
             <Typography variant="h3" gutterBottom sx={{ mb: 3 }}>
               {archetypeQuestion.question}

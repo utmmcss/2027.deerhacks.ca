@@ -94,7 +94,8 @@ const ArchetypeResult = ({ archetype }: Props) => {
   return (
     <Card
       sx={{
-        backgroundColor: 'rgba(255,255,255,0.05)',
+        border: '1px solid #7f9db9',
+        boxShadow: 'none',
         textAlign: 'center',
         py: 4,
       }}

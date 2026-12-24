@@ -19,17 +19,17 @@ import { UserListData, UserStatus, UserUpdateBatchReq } from '@/types/User'
 export const statusColors: {
   [key in UserStatus]: string
 } = {
-  admin: '#ffffff',
-  moderator: '#ffffff',
-  guest: '#ffffff',
-  volunteer: '#b1dbff',
-  pending: '#ffa726',
-  registering: '#ffadf4',
-  applied: '#bb86fc',
-  selected: '#bcffb1',
-  accepted: '#53e25a',
-  attended: '#56caff',
-  rejected: '#ff574e',
+  admin: '#3d3d3d',
+  moderator: '#3d3d3d',
+  guest: '#3d3d3d',
+  volunteer: '#0b5bd3',
+  pending: '#8a5a00',
+  registering: '#a3278f',
+  applied: '#6b2fb5',
+  selected: '#4a7a00',
+  accepted: '#1a7a2e',
+  attended: '#00697d',
+  rejected: '#b00020',
 }
 
 export const getRows = (data: UserListData[]) => {

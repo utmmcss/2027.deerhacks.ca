@@ -53,16 +53,6 @@ const ModalScanner = (props: Props) => {
 
   const modalTitle = getModalTitle()
 
-  const getModalColor = () => {
-    if (isUserModal) {
-      if (userContext.success === undefined) return ''
-      return userContext.success ? theme.palette.success.dark : theme.palette.error.dark
-    }
-    return modalContext.success ? theme.palette.success.dark : theme.palette.error.dark
-  }
-
-  const modalColor = getModalColor()
-
   return (
     <Modal
       open={open}
@@ -76,10 +66,6 @@ const ModalScanner = (props: Props) => {
         },
         fullWidth: !desktop,
         loading: isLoading,
-        sx: {
-          color: modalColor,
-          transition: 'all 0.2s ease',
-        },
       }}
       {...(isValidateName && {
         secondaryButton: {
@@ -92,14 +78,10 @@ const ModalScanner = (props: Props) => {
           fullWidth: !desktop,
         },
       })}
-      iconButtonSX={{
-        color: 'text.primary',
-      }}
       PaperProps={{
         elevation: 2,
         sx: {
           transition: 'all 0.2s ease',
-          backgroundColor: modalColor,
           m: '1rem',
           maxHeight: 'calc(100% - 2rem)',
           width: 'calc(100% - 2rem)',
@@ -111,7 +93,6 @@ const ModalScanner = (props: Props) => {
           elevation: 2,
           sx: {
             transition: 'all 0.2s ease',
-            backgroundColor: modalColor,
             m: '0',
             maxHeight: '100%',
             width: '100%',
@@ -145,8 +126,8 @@ const ModalScanner = (props: Props) => {
               width={150}
               height={150}
               style={{
-                borderRadius: '50%',
-                background: '#ffffff22',
+                borderRadius: 3,
+                background: '#fff',
               }}
               draggable={false}
               priority
@@ -172,7 +153,10 @@ const ModalScanner = (props: Props) => {
               label={`Status: ${modalContext.user.status.title()}`}
             />
           </Grid>
-          <Typography color="text.primary" textAlign="center">
+          <Typography
+            color={userContext.success === false ? 'error' : 'text.primary'}
+            textAlign="center"
+          >
             {userContext.success === false && <b>{`Error: `}</b>}
             {userContext.message}
           </Typography>
@@ -182,11 +166,11 @@ const ModalScanner = (props: Props) => {
         <>
           {modalContext.success ? (
             <Typography fontSize="8rem">
-              <TaskAltRoundedIcon color="secondary" fontSize="inherit" />
+              <TaskAltRoundedIcon color="success" fontSize="inherit" />
             </Typography>
           ) : (
             <Typography fontSize="8rem">
-              <ErrorOutlineRoundedIcon color="secondary" fontSize="inherit" />
+              <ErrorOutlineRoundedIcon color="error" fontSize="inherit" />
             </Typography>
           )}
           <Typography color="text.primary" textAlign="center">

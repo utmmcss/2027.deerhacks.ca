@@ -1,31 +1,17 @@
-import NextLink from 'next/link'
-
 import QrCodeIcon from '@mui/icons-material/QrCode'
-import Card from '@mui/material/Card'
-import CardActionArea from '@mui/material/CardActionArea'
-import CardContent from '@mui/material/CardContent'
 import Typography from '@mui/material/Typography'
+
+import TileWindow from '@/components/Dashboard/TileWindow'
 
 const TileScanner = () => {
   return (
-    <Card elevation={5}>
-      <CardActionArea href="/dashboard/scanner" LinkComponent={NextLink}>
-        <CardContent>
-          <Typography
-            color="primary"
-            variant="h2"
-            display="flex"
-            alignItems="center"
-            gap="0.5rem"
-            gutterBottom
-          >
-            <QrCodeIcon fontSize="inherit" />
-            Staff: QR Scanner
-          </Typography>
-          <Typography variant="body2">QR Scanner for Sign-ins</Typography>
-        </CardContent>
-      </CardActionArea>
-    </Card>
+    <TileWindow
+      title="Staff: QR Scanner"
+      icon={<QrCodeIcon color="primary" fontSize="inherit" />}
+      href="/dashboard/scanner"
+    >
+      <Typography variant="body2">QR Scanner for Sign-ins</Typography>
+    </TileWindow>
   )
 }
 

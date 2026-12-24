@@ -69,30 +69,12 @@ const ModalAccount = (props: Props) => {
       disableRestoreFocus
     >
       {showBackButton && (
-        <IconButton
-          onClick={handleChangePage('summary')}
-          sx={{
-            position: 'absolute',
-            left: 8,
-            top: 12,
-            color: 'text.secondary',
-          }}
-        >
+        <IconButton onClick={handleChangePage('summary')} className="xp-back" aria-label="Back">
           <ArrowBackIcon />
         </IconButton>
       )}
-      <DialogTitle sx={{ m: 0, p: 2, textAlign: showBackButton ? 'center' : 'start' }}>
-        {headings[state]}
-      </DialogTitle>
-      <IconButton
-        onClick={handleClose}
-        sx={{
-          position: 'absolute',
-          right: 8,
-          top: 12,
-          color: 'text.secondary',
-        }}
-      >
+      <DialogTitle>{headings[state]}</DialogTitle>
+      <IconButton onClick={handleClose} aria-label="Close">
         <CloseIcon />
       </IconButton>
       <ModalPage

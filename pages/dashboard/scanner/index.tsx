@@ -1,20 +1,17 @@
-import Head from 'next/head'
 import { Suspense, useState } from 'react'
 
 import CircularProgress from '@mui/material/CircularProgress'
-import Container from '@mui/material/Container'
 import Fade from '@mui/material/Fade'
 import FormControl from '@mui/material/FormControl'
 import InputLabel from '@mui/material/InputLabel'
 import MenuItem from '@mui/material/MenuItem'
 import Select, { SelectChangeEvent } from '@mui/material/Select'
-import Typography from '@mui/material/Typography'
 
 import { APIError } from '@/api/types'
+import DashboardLayout from '@/components/Dashboard/DashboardLayout'
 import ModalScanner, { ScannerModalContext } from '@/components/Dashboard/ModalScanner'
+import PageWindow from '@/components/Dashboard/PageWindow'
 import { useScreen } from '@/components/Monitor/ScreenContext'
-import BackButton from '@/components/Shared/BackButton'
-import FullPageSpinner from '@/components/Shared/FullPageSpinner'
 import { useAuth } from '@/contexts/Auth'
 import { useFeatureToggle } from '@/contexts/FeatureToggle'
 import { useToast } from '@/contexts/Toast'
@@ -69,7 +66,7 @@ const QRCodeScanner = () => {
           })
           setOpenResult(true)
         },
-      }
+      },
     )
   }
 
@@ -90,7 +87,7 @@ const QRCodeScanner = () => {
           })
           setOpenResult(true)
         },
-      }
+      },
     )
   }
 
@@ -100,81 +97,68 @@ const QRCodeScanner = () => {
 
   if (!loading && !authenticated) return <Error401Page />
 
+  if (loading || !user) return <DashboardLayout title="QR Scanner" loading />
+
   return (
-    <>
-      <Head>
-        <title>QR Scanner | DeerHacks</title>
-      </Head>
-      {loading || !authenticated || !user ? (
-        <FullPageSpinner />
-      ) : (
-        <>
-          <Fade in timeout={1000}>
-            <Container
-              sx={{ minHeight: 'var(--screen-h)', flexDirection: 'column', justifyContent: 'start' }}
-            >
-              <BackButton navbar text="Dashboard" href="/dashboard" />
-              <Typography variant="h1">QR Scanner</Typography>
-              <Container maxWidth="xs" sx={{ p: '0 !important', flexDirection: 'column' }}>
-                <Container sx={{ p: '0 !important' }}>
-                  {cameraOn && (
-                    <QrScanner
-                      stopDecoding={!context || !enableScanner}
-                      onDecode={(qrId) => {
-                        if (!context || !enableScanner) return
-                        if (context === 'registration') {
-                          handleRegistration(qrId)
-                        } else {
-                          handleCheckIn(qrId)
-                        }
-                      }}
-                      onError={(error) =>
-                        setToast({
-                          type: 'error',
-                          message: error?.message,
-                        })
-                      }
-                      containerStyle={{ borderRadius: '1rem' }}
-                    />
-                  )}
-                  <Fade in={!enableScanner}>
-                    <CircularProgress sx={{ position: 'absolute' }} />
-                  </Fade>
-                </Container>
-                <FormControl fullWidth>
-                  <InputLabel>Select Context</InputLabel>
-                  <Select
-                    value={context}
-                    label="Select Context"
-                    onChange={handleChangeContext}
-                    error={!context}
-                  >
-                    {qrContextOptions.map((option) => (
-                      <MenuItem
-                        key={option}
-                        disabled={option === 'registration' && user.status === 'volunteer'}
-                        value={option}
-                      >
-                        {qrContextLabels[option]}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Container>
-            </Container>
-          </Fade>
-          <Suspense>
-            <ModalScanner
-              open={openResult}
-              setOpen={setOpenResult}
-              onConfirmCheckIn={handleCheckIn}
-              modalContext={modalContext}
-              isLoading={qrCheckInLoading || qrUserLoading}
+    <DashboardLayout title="QR Scanner" maxWidth={480}>
+      <PageWindow title="QR Scanner" bodyClassName="flex flex-col gap-5 p-4">
+        <div className="win-sunken relative block min-h-[12rem]">
+          {cameraOn && (
+            <QrScanner
+              stopDecoding={!context || !enableScanner}
+              onDecode={(qrId) => {
+                if (!context || !enableScanner) return
+                if (context === 'registration') {
+                  handleRegistration(qrId)
+                } else {
+                  handleCheckIn(qrId)
+                }
+              }}
+              onError={(error) =>
+                setToast({
+                  type: 'error',
+                  message: error?.message,
+                })
+              }
+              containerStyle={{ borderRadius: 0 }}
             />
-          </Suspense>
-        </>
-      )}
-    </>
+          )}
+          <Fade in={!enableScanner}>
+            <CircularProgress
+              sx={{ position: 'absolute', top: 'calc(50% - 20px)', left: 'calc(50% - 20px)' }}
+            />
+          </Fade>
+        </div>
+        <FormControl fullWidth>
+          <InputLabel>Select Context</InputLabel>
+          <Select
+            value={context}
+            label="Select Context"
+            onChange={handleChangeContext}
+            error={!context}
+          >
+            {qrContextOptions.map((option) => (
+              <MenuItem
+                key={option}
+                disabled={option === 'registration' && user.status === 'volunteer'}
+                value={option}
+              >
+                {qrContextLabels[option]}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </PageWindow>
+      <Suspense>
+        <ModalScanner
+          open={openResult}
+          setOpen={setOpenResult}
+          onConfirmCheckIn={handleCheckIn}
+          modalContext={modalContext}
+          isLoading={qrCheckInLoading || qrUserLoading}
+        />
+      </Suspense>
+    </DashboardLayout>
   )
 }
 

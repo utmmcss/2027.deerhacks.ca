@@ -21,12 +21,12 @@ const StyledStepConnector = styled(StepConnector)(() => ({
   },
   [`&.${stepConnectorClasses.active}`]: {
     [`& .${stepConnectorClasses.line}`]: {
-      borderColor: '#fff',
+      borderColor: '#316ac5',
     },
   },
   [`&.${stepConnectorClasses.completed}`]: {
     [`& .${stepConnectorClasses.line}`]: {
-      borderColor: '#fff',
+      borderColor: '#316ac5',
     },
   },
 }))
@@ -57,7 +57,7 @@ const getStepIcon = (stepIndex: number, activeStep: number, formSections: FormSe
       return <ErrorOutlineRoundedIcon color="error" />
     }
   }
-  return <AdjustIcon color="secondary" sx={{ opacity }} />
+  return <AdjustIcon color="primary" sx={{ opacity }} />
 }
 
 type Props = {
@@ -111,12 +111,12 @@ const RegistrationStepper = (props: Props) => {
               onClick={() => handleAccordionChange(i)}
               sx={{
                 transition: '0.3s all ease',
-                borderRadius: '0.5rem',
+                borderRadius: 0,
                 '&:hover': {
-                  backgroundColor: 'rgba(255,255,255,0.1)',
+                  backgroundColor: 'rgba(49,106,197,0.12)',
                 },
                 '&:focus-visible': {
-                  backgroundColor: 'rgba(255,255,255,0.25)',
+                  backgroundColor: 'rgba(49,106,197,0.25)',
                 },
                 '& .MuiStepLabel-root': {
                   paddingY: '0.25rem',

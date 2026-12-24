@@ -26,7 +26,7 @@ const InfoCheckbox = (props: Props) => {
         control={<Checkbox icon={icon} />}
         label={label}
         sx={{ width: '100%' }}
-        componentsProps={{ typography: { sx: { color: '#ccc' } } }}
+        componentsProps={{ typography: { sx: { color: '#5c5a4e' } } }}
       />
       {tooltip && hasHover && (
         <Tooltip title={tooltip} placement="left" arrow>

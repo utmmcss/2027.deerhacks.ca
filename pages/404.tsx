@@ -1,29 +1,17 @@
-import Head from 'next/head'
+import DesktopScreen from '@/components/Retro/DesktopScreen'
+import MessageBox from '@/components/Retro/MessageBox'
 
-import FullPageLoader from '@/components/Shared/FullPageLoader'
-
-type Props = {
-  noTitle?: boolean
-}
-
-const Error404Page = (props: Props) => {
-  const { noTitle = false } = props
-  return (
-    <>
-      {!noTitle && (
-        <Head>
-          <title>404 | DeerHacks</title>
-        </Head>
-      )}
-      <FullPageLoader
-        show
-        pulse={false}
-        text="Oops! Looks like this page doesn't exist."
-        buttonText="Go Home"
-        buttonLink="/"
-      />
-    </>
-  )
-}
+const Error404Page = () => (
+  <DesktopScreen title="404">
+    <MessageBox
+      title="Error 404"
+      kind="warning"
+      heading="Page not found"
+      actions={[{ label: 'Go Home', href: '/' }]}
+    >
+      <p className="m-0">Oops! Looks like this page doesn&apos;t exist.</p>
+    </MessageBox>
+  </DesktopScreen>
+)
 
 export default Error404Page
