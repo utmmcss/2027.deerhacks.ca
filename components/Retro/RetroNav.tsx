@@ -1,6 +1,7 @@
 import NextLink from 'next/link'
 import { useRouter } from 'next/router'
 import { useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 
 import { useScreen } from '@/components/Monitor/ScreenContext'
 import { useAuth } from '@/contexts/Auth'
@@ -8,46 +9,26 @@ import { useFeatureToggle } from '@/contexts/FeatureToggle'
 import { useToast } from '@/contexts/Toast'
 import { useUserLogout } from '@/hooks/User/useUserLogout'
 
-import { accountLink, DASHBOARD_PAGES, retroNavLinks } from './content'
-import { PopupLink } from './Popups'
-import { EnvelopeIcon } from './PreregisterDialog'
+import {
+  accountLink,
+  applicationsOpen,
+  DASHBOARD_PAGES,
+  desktopLinks,
+  LINK_ICONS,
+  type NavLink,
+  startMenuLinks,
+} from './content'
+import { PopupLink, taskId, usePopups } from './Popups'
 import { socialLinks } from './RetroFooter'
-import { PixelDeer } from './win95'
+import { XpIcon } from './win95'
 
-// Decorative quick-launch and tray icons (generic, not Microsoft's), 24x24 viewBox.
-const QUICK_LAUNCH = [
-  <>
-    <circle cx="12" cy="12" r="9" fill="#3b8cf0" stroke="#0b3f9a" />
-    <path d="M3 12h18M12 3c-4 4-4 14 0 18M12 3c4 4 4 14 0 18" fill="none" stroke="#cfe4ff" />
-  </>,
-  <>
-    <path d="M2 6h8l2 2h10v12H2z" fill="#e8a917" stroke="#a0700a" />
-    <path d="M2 10h20l-2 10H2z" fill="#f5c542" stroke="#a0700a" />
-  </>,
-  <>
-    <circle cx="12" cy="12" r="9" fill="#2b6fe0" stroke="#0b3f9a" />
-    <path d="M10 8v8l6-4z" fill="#fff" />
-  </>,
-]
-
-const TRAY = [
-  <>
-    <path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff" stroke="#0a3a8a" />
-    <path d="M16 9c1.5 1.5 1.5 4.5 0 6M18.5 7c3 3 3 7 0 10" fill="none" stroke="#fff" />
-  </>,
-  <>
-    <path d="M2 4h11v8H2zM11 11h11v8H11z" fill="#bfe0ff" stroke="#0a3a8a" />
-    <path d="M6 12v4h5M16 19v2" fill="none" stroke="#fff" />
-  </>,
-  <>
-    <path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#3fa63f" stroke="#1a5a1a" />
-    <path d="M8 12l3 3 5-6" fill="none" stroke="#fff" strokeWidth="2" />
-  </>,
-]
-
-const TaskbarIcon = ({ children }: { children: React.ReactNode }) => (
-  <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5 shrink-0">
-    {children}
+/** XP's four-pane flag. */
+const StartFlag = () => (
+  <svg aria-hidden="true" viewBox="1 5 21 19" className="xp-start-flag">
+    <path d="M3.200 8.700c2.500-1.500 5.300-1.500 7.800 0l-1 5.300c-2.500-1.400-5.200-1.400-7.800 0z" fill="#f4511e" />
+    <path d="M12.200 9.200c2.500 1.500 5.800 1.500 8.800 0l-1 5.300c-3 1.500-6.200 1.500-8.800 0z" fill="#8bd13f" />
+    <path d="M2 15.200c2.500-1.400 5.300-1.400 7.800 0l-1 5.400c-2.500-1.400-5.300-1.400-7.800 0z" fill="#4d9bff" />
+    <path d="M11 15.700c2.600 1.500 5.800 1.500 8.800 0l-1 5.400c-3 1.500-6.200 1.500-8.800 0z" fill="#ffc928" />
   </svg>
 )
 
@@ -57,29 +38,35 @@ const RetroNav = () => {
   const { toggles } = useFeatureToggle()
   const router = useRouter()
   const { scene, powerOff } = useScreen()
+  const popups = usePopups()
   const [open, setOpen] = useState(false)
   const [clock, setClock] = useState('')
-  const [hasDialog, setHasDialog] = useState(false)
+  const [date, setDate] = useState('')
+  const [trayOpen, setTrayOpen] = useState(false)
   const navRef = useRef<HTMLElement>(null)
   const startRef = useRef<HTMLButtonElement>(null)
   const { authenticated } = useAuth()
   const { setToast } = useToast()
   const { isLoading: loggingOff, mutate: logOff } = useUserLogout()
   const account = accountLink(authenticated)
-  const links = [...retroNavLinks(toggles.fullHome), account]
   const dashboardPage = DASHBOARD_PAGES[router.pathname]
 
+  // Focus goes back to Start before anything the menu opens takes it, so closing that returns here.
+  const closeMenu = () => {
+    setOpen(false)
+    startRef.current?.focus()
+  }
+
   useEffect(() => {
-    const tick = () => setClock(formatClock(new Date()))
+    const tick = () => {
+      const now = new Date()
+      setClock(formatClock(now))
+      setDate(now.toLocaleDateString('en-US', { dateStyle: 'full' }))
+    }
     tick()
     const id = setInterval(tick, 10_000)
     return () => clearInterval(id)
   }, [])
-
-  // The page's Pre-register window (home only) gets a taskbar button, like an open program.
-  useEffect(() => {
-    setHasDialog(!!document.getElementById('preregister'))
-  }, [router.asPath])
 
   useEffect(() => {
     const close = () => setOpen(false)
@@ -89,156 +76,213 @@ const RetroNav = () => {
 
   useEffect(() => {
     if (!open) return
-    navRef.current?.querySelector<HTMLAnchorElement>('#start-menu a')?.focus()
-    const onPointerDown = (e: PointerEvent) => {
-      if (!navRef.current?.contains(e.target as Node)) setOpen(false)
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as Element
+      // Clicks in the 3D room (the monitor's power button) aren't clicks on the desktop.
+      if (navRef.current?.contains(target) || !target.closest('.retro-theme')) return
+      setOpen(false)
     }
-    document.addEventListener('pointerdown', onPointerDown)
-    return () => document.removeEventListener('pointerdown', onPointerDown)
+    // Captured, so an open popup doesn't also close on the same Escape.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation()
+      setOpen(false)
+      startRef.current?.focus()
+    }
+    document.addEventListener('click', onClick)
+    document.addEventListener('keydown', onKey, true)
+    return () => {
+      document.removeEventListener('click', onClick)
+      document.removeEventListener('keydown', onKey, true)
+    }
   }, [open])
 
+  const toggleMenu = () => {
+    if (open) return closeMenu()
+    flushSync(() => setOpen(true))
+    navRef.current?.querySelector<HTMLElement>('#start-menu .xp-start-item')?.focus()
+  }
+
+  const menuLink = (link: NavLink) => {
+    const content = (
+      <>
+        <XpIcon name={LINK_ICONS[link.label]} />
+        <span>{link.label}</span>
+      </>
+    )
+    return (
+      <li key={link.label}>
+        {'popup' in link ? (
+          <PopupLink name={link.popup} className="xp-start-item" onClick={closeMenu}>
+            {content}
+          </PopupLink>
+        ) : (
+          <NextLink href={link.href} className="xp-start-item" onClick={closeMenu}>
+            {content}
+          </NextLink>
+        )}
+      </li>
+    )
+  }
+
   return (
-    <nav
-      ref={navRef}
-      aria-label="Main"
-      className="retro-taskbar win-raised"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && open) {
-          setOpen(false)
-          startRef.current?.focus()
-        }
-      }}
-    >
+    <nav ref={navRef} aria-label="Main" className="retro-taskbar">
       {open && (
-        <div id="start-menu" className="retro-start-menu win-raised">
-          <div className="retro-start-strip" aria-hidden="true">
-            <span>DeerHacks 95</span>
+        <div id="start-menu" className="retro-start-menu">
+          <div className="xp-start-header">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/home/desktop/dh-badge.webp" alt="" width={48} height={48} />
+            <span>DeerHacks 2027</span>
           </div>
-          <ul className="m-0 flex min-w-0 flex-1 list-none flex-col p-0">
-            {links.map((link) => (
-              <li key={link.label}>
-                {link === account && <hr className="retro-start-sep" />}
-                {'popup' in link ? (
-                  <PopupLink name={link.popup} className="retro-start-item" onClick={() => setOpen(false)}>
-                    {link.label}
-                  </PopupLink>
-                ) : (
-                  <NextLink href={link.href} className="retro-start-item" onClick={() => setOpen(false)}>
-                    {link.label}
-                  </NextLink>
-                )}
-              </li>
-            ))}
-            {authenticated && (
+          <div className="xp-start-body">
+            <ul className="xp-start-main">
+              {desktopLinks(applicationsOpen(toggles)).map(menuLink)}
+            </ul>
+            <ul className="xp-start-side">
               <li>
-                <button
-                  type="button"
-                  className="retro-start-item"
-                  disabled={loggingOff}
-                  onClick={() => {
-                    setOpen(false)
-                    logOff(null, {
-                      onError: () =>
-                        setToast({
-                          type: 'error',
-                          message: 'Something went wrong, try again later.',
-                        }),
-                    })
-                  }}
-                >
-                  Log Off
-                </button>
+                <NextLink href={account.href} className="xp-start-item" onClick={closeMenu}>
+                  <XpIcon name="computer" />
+                  <span>My Hackathon</span>
+                </NextLink>
               </li>
+              {startMenuLinks(toggles.fullHome).map(menuLink)}
+              <li className="xp-start-social">
+                {socialLinks.map((s) => (
+                  <a
+                    key={s.label}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    title={s.label}
+                    onClick={closeMenu}
+                  >
+                    <s.icon aria-hidden="true" />
+                  </a>
+                ))}
+              </li>
+            </ul>
+          </div>
+          <div className="xp-start-footer">
+            {authenticated ? (
+              <button
+                type="button"
+                className="xp-start-item"
+                disabled={loggingOff}
+                onClick={() => {
+                  closeMenu()
+                  logOff(null, {
+                    onError: () =>
+                      setToast({
+                        type: 'error',
+                        message: 'Something went wrong, try again later.',
+                      }),
+                  })
+                }}
+              >
+                <XpIcon name="key" />
+                <span>Log Off</span>
+              </button>
+            ) : (
+              <NextLink href="/login" className="xp-start-item" onClick={closeMenu}>
+                <XpIcon name="key" />
+                <span>Log On</span>
+              </NextLink>
             )}
-            {socialLinks.map((s, i) => (
-              <li key={s.label}>
-                {i === 0 && <hr className="retro-start-sep" />}
-                <a
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="retro-start-item"
-                  onClick={() => setOpen(false)}
-                >
-                  {s.label}
-                </a>
-              </li>
-            ))}
             {scene === 'scene2' && powerOff && (
-              <li>
-                <hr className="retro-start-sep" />
-                <button
-                  type="button"
-                  className="retro-start-item"
-                  onClick={() => {
-                    setOpen(false)
-                    powerOff()
-                  }}
-                >
-                  Shut Down…
-                </button>
-              </li>
+              <button
+                type="button"
+                className="xp-start-item"
+                onClick={() => {
+                  closeMenu()
+                  powerOff()
+                }}
+              >
+                <XpIcon name="power" />
+                <span>Shut Down</span>
+              </button>
             )}
-          </ul>
+          </div>
         </div>
       )}
       <button
         ref={startRef}
+        id="start-button"
         type="button"
-        className="win-btn gap-1 font-bold"
-        style={{ minWidth: 0 }}
+        className="win-btn"
         aria-expanded={open}
         aria-controls={open ? 'start-menu' : undefined}
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggleMenu}
       >
-        <PixelDeer size={20} />
+        <StartFlag />
         Start
       </button>
-      <span aria-hidden="true" className="retro-quick-launch hidden items-center gap-2 px-2 sm:flex">
-        {QUICK_LAUNCH.map((icon, i) => (
-          <TaskbarIcon key={i}>{icon}</TaskbarIcon>
+      <div className="xp-tasks">
+        {router.pathname === '/login' && (
+          <button
+            type="button"
+            className="retro-task"
+            onClick={() => document.querySelector<HTMLElement>('#logon .win-btn')?.focus()}
+          >
+            <XpIcon name="key" />
+            <span>Log On</span>
+          </button>
+        )}
+        {dashboardPage && (
+          <button
+            type="button"
+            className="retro-task"
+            onClick={() =>
+              document.querySelector('.retro-theme main')?.scrollIntoView({ block: 'start' })
+            }
+          >
+            <XpIcon name="computer" />
+            <span>{dashboardPage}</span>
+          </button>
+        )}
+        {/* As in XP: the front window's button minimizes it, any other brings its window up. */}
+        {popups.windows.map(({ name, title, icon, front }) => (
+          <button
+            key={name}
+            id={taskId(name)}
+            type="button"
+            title={title}
+            aria-pressed={front}
+            className={`retro-task ${front ? '' : 'retro-task-back'}`}
+            onClick={() => {
+              setOpen(false)
+              if (front) popups.minimize(name)
+              else popups.open(name)
+            }}
+          >
+            <XpIcon name={icon} />
+            <span>{title}</span>
+          </button>
         ))}
-      </span>
-      {router.pathname === '/login' && (
+      </div>
+      <div className="xp-tray">
         <button
           type="button"
-          className="retro-task hidden sm:flex"
-          onClick={() => document.querySelector<HTMLElement>('#logon .win-btn')?.focus()}
+          className="xp-tray-arrow"
+          aria-label={trayOpen ? 'Hide icons' : 'Show hidden icons'}
+          aria-expanded={trayOpen}
+          onClick={() => setTrayOpen(!trayOpen)}
         >
-          <PixelDeer size={16} className="shrink-0" />
-          <span className="truncate">Log On</span>
+          <svg aria-hidden="true" viewBox="0 0 10 10">
+            <path d="M6.500 2 3.500 5l3 3" fill="none" stroke="currentColor" strokeWidth="1.800" />
+          </svg>
         </button>
-      )}
-      {dashboardPage && (
-        <button
-          type="button"
-          className="retro-task hidden sm:flex"
-          onClick={() =>
-            document.querySelector('.retro-theme main')?.scrollIntoView({ block: 'start' })
-          }
-        >
-          <PixelDeer size={16} className="shrink-0" />
-          <span className="truncate">{dashboardPage}</span>
-        </button>
-      )}
-      {hasDialog && (
-        <button
-          type="button"
-          className="retro-task hidden sm:flex"
-          onClick={() => document.querySelector<HTMLInputElement>('#preregister input')?.focus()}
-        >
-          <EnvelopeIcon className="h-4 w-4 shrink-0" />
-          <span className="truncate">Pre-register</span>
-        </button>
-      )}
-      <span className="win-sunken ml-auto gap-2 px-3 py-1 text-sm" suppressHydrationWarning>
-        <span aria-hidden="true" className="hidden items-center gap-2 sm:flex">
-          {TRAY.map((icon, i) => (
-            <TaskbarIcon key={i}>{icon}</TaskbarIcon>
-          ))}
+        {trayOpen && (
+          <>
+            <XpIcon name="shield" />
+            <XpIcon name="network" />
+          </>
+        )}
+        <XpIcon name="speaker" />
+        <span title={date} suppressHydrationWarning>
+          {clock || '\u00a0'}
         </span>
-        {clock || '\u00a0'}
-      </span>
+      </div>
     </nav>
   )
 }

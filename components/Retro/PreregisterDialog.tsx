@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import { Window } from './win95'
+import { XpIcon } from './win95'
 
 type Status = 'idle' | 'loading' | 'success' | 'error'
 
@@ -8,23 +8,7 @@ type Status = 'idle' | 'loading' | 'success' | 'error'
 // Server-side validation is still the source of truth.
 const isValidEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
 
-export const EnvelopeIcon = ({ className }: { className: string }) => (
-  <svg aria-hidden="true" viewBox="0 0 24 24" className={className}>
-    <rect x="2" y="5" width="20" height="14" rx="1.5" fill="#fff" stroke="#003c74" />
-    <path d="M2.5 6l9.5 7 9.5-7" fill="none" stroke="#003c74" />
-  </svg>
-)
-
-const WingedEnvelope = () => (
-  <svg aria-hidden="true" viewBox="0 0 64 48" className="hidden h-[60px] w-20 shrink-0 sm:block">
-    <path d="M20 22C10 12 4 14 2 12c2 10 8 16 18 16z" fill="#fff" stroke="#8a86a0" />
-    <path d="M44 22c10-10 16-8 18-10-2 10-8 16-18 16z" fill="#fff" stroke="#8a86a0" />
-    <rect x="18" y="16" width="28" height="22" rx="2" fill="#c9b8ff" stroke="#5a3fb0" />
-    <path d="M18.5 17l13.5 11 13.5-11" fill="none" stroke="#5a3fb0" />
-    <circle cx="32" cy="29" r="4" fill="#7b3fc4" stroke="#4a2490" />
-  </svg>
-)
-
+/** The email sign-up, shown in the Pre-register window until applications open. */
 const PreregisterDialog = () => {
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<Status>('idle')
@@ -75,56 +59,57 @@ const PreregisterDialog = () => {
   }
 
   return (
-    <Window
-      id="preregister"
-      title="Pre-register"
-      titleAs="h2"
-      buttons={['?', '×']}
-      icon={<EnvelopeIcon className="h-4 w-4 shrink-0" />}
-      className="w-full max-w-md text-left md:max-w-[36rem] md:text-base"
-    >
-      {status !== 'success' && (
-        <form onSubmit={handleSubmit} noValidate className="flex items-center gap-4 md:p-2">
-          <WingedEnvelope />
-          <div className="min-w-0 flex-1">
-            <label htmlFor="preregister-email" className="mb-2 block text-sm md:text-base">
-              Get notified when applications open.
-            </label>
-            <div className="flex gap-2">
+    <div className="flex gap-4 text-sm">
+      <span className="shrink-0 text-[40px] leading-none">
+        <XpIcon name="mail" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="m-0 font-bold">DeerHacks 2027</p>
+        <p className="m-0 mt-1">
+          36-hour student hackathon
+          <br />
+          Winter 2027, University of Toronto Mississauga
+        </p>
+        {status !== 'success' && (
+          <form onSubmit={handleSubmit} noValidate className="mt-4">
+            <label htmlFor="preregister-email">Email address:</label>
+            <div className="mt-1 flex flex-wrap gap-2">
               <input
                 id="preregister-email"
+                data-autofocus
                 type="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value)
                   if (status === 'error') setStatus('idle')
                 }}
-                placeholder="you@example.com"
                 aria-invalid={status === 'error'}
                 aria-describedby="preregister-status"
-                className="win-field min-w-0 flex-grow"
+                // 16px: iOS zooms the page when a smaller field takes focus.
+                className="win-field min-h-[32px] min-w-0 flex-[1_1_180px] text-base"
               />
-              <button type="submit" disabled={status === 'loading'} className="win-btn shrink-0">
+              <button type="submit" disabled={status === 'loading'} className="win-btn min-h-[32px]">
                 {status === 'loading' ? 'Joining...' : 'Notify me'}
               </button>
             </div>
-          </div>
-        </form>
-      )}
-      <div id="preregister-status" aria-live="polite" className="min-h-[1.5rem]">
-        {status === 'success' && (
-          <p ref={successRef} tabIndex={-1} className="m-0 text-sm font-bold outline-none">
-            You&apos;re on the list. We&apos;ll email you when applications open.
-          </p>
+          </form>
         )}
-        {status === 'error' && (
-          <p className="mb-0 mt-2 text-sm font-bold text-[#b00020]">
-            <span aria-hidden="true">⚠</span> {error}
-          </p>
-        )}
+        <div id="preregister-status" aria-live="polite" className="mt-2 min-h-[1.5em]">
+          {status === 'success' && (
+            <p ref={successRef} tabIndex={-1} className="m-0 mt-2 font-bold outline-none">
+              You&apos;re on the list. We&apos;ll email you when applications open.
+            </p>
+          )}
+          {status === 'error' && (
+            <p className="m-0 text-[#b00020]">
+              <span aria-hidden="true">⚠</span> {error}
+            </p>
+          )}
+        </div>
       </div>
-    </Window>
+    </div>
   )
 }
 

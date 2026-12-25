@@ -12,6 +12,8 @@ type Props = {
   buttons?: string[]
   /** Makes the last title bar button (×) a real Close button. */
   onClose?: () => void
+  /** Makes `_` a real Minimize button. */
+  onMinimize?: () => void
   /** Set on windows that can be dragged by their title bar. */
   onTitlePointerDown?: React.PointerEventHandler<HTMLDivElement>
   onPointerDownCapture?: React.PointerEventHandler<HTMLElement>
@@ -29,6 +31,7 @@ const Window = ({
   titleAs: Title = 'h2',
   buttons = ['_', '□', '×'],
   onClose,
+  onMinimize,
   onTitlePointerDown,
   onPointerDownCapture,
   style,
@@ -55,11 +58,23 @@ const Window = ({
         <Title id={titleId} className="min-w-0 flex-1 truncate text-[15px] leading-none">
           {title}
         </Title>
-        {(onClose ? buttons.slice(0, -1) : buttons).map((g) => (
-          <span key={g} aria-hidden="true" className="win-titlebar-btn text-[11px] font-bold leading-none">
-            {g}
-          </span>
-        ))}
+        {(onClose ? buttons.slice(0, -1) : buttons).map((g) =>
+          g === '_' && onMinimize ? (
+            <button
+              key={g}
+              type="button"
+              aria-label="Minimize"
+              onClick={onMinimize}
+              className="win-titlebar-btn cursor-pointer text-[11px] font-bold leading-none hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            >
+              {g}
+            </button>
+          ) : (
+            <span key={g} aria-hidden="true" className="win-titlebar-btn text-[11px] font-bold leading-none">
+              {g}
+            </span>
+          ),
+        )}
         {onClose && (
           <button
             type="button"

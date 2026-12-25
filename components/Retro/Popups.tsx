@@ -9,12 +9,16 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react'
 
+import CommandPrompt from './home/CommandPrompt'
+import { Homework, MainPy, RecycleBin, Todo, WrongZip } from './home/Mess'
 import { isPopupName, popupHref, type PopupName } from './content'
-import { Window } from './win95'
+import PreregisterDialog from './PreregisterDialog'
+import { Window, XpIcon, type XpIconName } from './win95'
 
 const CodeOfConduct = dynamic(() => import('./CodeOfConduct'))
 const PrivacyPolicy = dynamic(() => import('./PrivacyPolicy'))
@@ -58,15 +62,119 @@ const PastDeerHacks = () => (
 )
 
 const TEXT = 'space-y-8 p-4 sm:p-6'
-const POPUPS: Record<PopupName, { title: string; body: ReactNode; bodyClass: string }> = {
-  past: { title: 'Past DeerHacks', body: <PastDeerHacks />, bodyClass: 'p-3' },
-  schedule: { title: 'Schedule', body: <Schedule />, bodyClass: 'p-3' },
-  code: { title: 'Code of Conduct', body: <CodeOfConduct />, bodyClass: TEXT },
-  privacy: { title: 'Privacy Policy', body: <PrivacyPolicy />, bodyClass: TEXT },
+const POPUPS: Record<
+  PopupName,
+  {
+    title: string
+    icon: XpIconName
+    body: ReactNode
+    bodyClass: string
+    width?: string
+    /** Where it opens on wide screens, as a share of the window away from the centre. */
+    at?: { x: number; y: number }
+  }
+> = {
+  past: { title: 'Past DeerHacks', icon: 'folder', body: <PastDeerHacks />, bodyClass: 'p-3' },
+  schedule: { title: 'Schedule', icon: 'calendar', body: <Schedule />, bodyClass: 'p-3' },
+  code: { title: 'Code of Conduct', icon: 'document', body: <CodeOfConduct />, bodyClass: TEXT },
+  privacy: { title: 'Privacy Policy', icon: 'lock', body: <PrivacyPolicy />, bodyClass: TEXT },
+  preregister: {
+    title: 'Pre-register',
+    icon: 'mail',
+    body: <PreregisterDialog />,
+    bodyClass: 'p-4',
+    width: 'max-w-md',
+  },
+  todo: {
+    title: 'todo.txt - Notepad',
+    icon: 'document',
+    body: <Todo />,
+    bodyClass: '',
+    width: 'max-w-xs',
+    at: { x: 0, y: -0.17 },
+  },
+  main: {
+    title: 'main (copy) (2).py - Notepad',
+    icon: 'document',
+    body: <MainPy />,
+    bodyClass: '',
+    width: 'max-w-sm',
+    at: { x: 0.29, y: -0.19 },
+  },
+  cmd: {
+    title: 'Command Prompt',
+    icon: 'terminal',
+    body: <CommandPrompt />,
+    bodyClass: '',
+    width: 'max-w-lg',
+    at: { x: 0.19, y: 0.27 },
+  },
+  zip1: {
+    title: 'deerhacks_FINAL.zip',
+    icon: 'zip',
+    body: (
+      <WrongZip
+        file="deerhacks_FINAL.zip"
+        next={{ file: 'deerhacks_FINAL_v2.zip', popup: 'zip2' }}
+      />
+    ),
+    bodyClass: 'p-4',
+    width: 'max-w-sm',
+  },
+  zip2: {
+    title: 'deerhacks_FINAL_v2.zip',
+    icon: 'zip',
+    body: (
+      <WrongZip file="deerhacks_FINAL_v2.zip" next={{ file: 'USE THIS ONE.zip', popup: 'zip3' }} />
+    ),
+    bodyClass: 'p-4',
+    width: 'max-w-sm',
+  },
+  zip3: {
+    title: 'USE THIS ONE.zip',
+    icon: 'zip',
+    body: <WrongZip file="USE THIS ONE.zip" />,
+    bodyClass: 'p-4',
+    width: 'max-w-sm',
+  },
+  homework: {
+    title: 'homework',
+    icon: 'folder',
+    body: <Homework />,
+    bodyClass: 'p-4',
+    width: 'max-w-sm',
+  },
+  bin: {
+    title: 'Recycle Bin',
+    icon: 'bin',
+    body: <RecycleBin />,
+    bodyClass: 'p-2',
+    width: 'max-w-md',
+  },
 }
 const NAMES = Object.keys(POPUPS) as PopupName[]
 
-const OpenPopup = createContext<(name: PopupName) => void>(() => {})
+type Popups = {
+  /** Opens a window, or restores it and brings it to the front. */
+  open: (name: PopupName) => void
+  minimize: (name: PopupName) => void
+  close: (name: PopupName) => void
+  /** Opens windows as part of the scenery, back to front, without taking focus. */
+  leaveOpen: (names: PopupName[]) => void
+  /** In the order they were opened, for the taskbar. */
+  windows: { name: PopupName; title: string; icon: XpIconName; front: boolean }[]
+}
+const PopupsContext = createContext<Popups>({
+  open: () => {},
+  minimize: () => {},
+  close: () => {},
+  leaveOpen: () => {},
+  windows: [],
+})
+/** Id of a window's taskbar button, which takes focus when the window is minimized. */
+export const taskId = (name: PopupName) => `task-${name}`
+
+export const usePopups = () => useContext(PopupsContext)
 
 /** Opens a popup over the current page. Must be inside RetroLayout. */
 export const PopupLink = ({
@@ -74,7 +182,7 @@ export const PopupLink = ({
   onClick,
   ...props
 }: { name: PopupName } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>) => {
-  const open = useContext(OpenPopup)
+  const { open } = usePopups()
   return (
     <NextLink
       {...props}
@@ -94,35 +202,63 @@ type PopupProps = {
   name: PopupName
   /** 0 is the back window. */
   depth: number
+  /** How many ordinary windows are under it, to start clear of them. */
+  cascade: number
+  minimized: boolean
+  /** Was open on load and not touched yet, so it must not take focus. */
+  quiet: boolean
   onFront: (name: PopupName) => void
+  onMinimize: (name: PopupName) => void
   onClose: (name: PopupName) => void
 }
 
 const TITLEBAR_H = 28
 const MIN_VISIBLE = 80
+const placeAt = ({ x, y }: { x: number; y: number }) =>
+  window.innerWidth < 1024
+    ? { x: 0, y: 0 }
+    : { x: x * window.innerWidth, y: y * window.innerHeight }
 
 /** An open program on the desktop. Not modal: the page and taskbar stay usable around it. */
-const Popup = ({ name, depth, onFront, onClose }: PopupProps) => {
-  const { title, body, bodyClass } = POPUPS[name]
+const Popup = ({
+  name,
+  depth,
+  cascade,
+  minimized,
+  quiet,
+  onFront,
+  onMinimize,
+  onClose,
+}: PopupProps) => {
+  const { title, icon, body, bodyClass, width = 'max-w-3xl', at } = POPUPS[name]
   const areaRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
-  // Windows opened on top of others start a little lower and to the right.
-  const start = { x: depth * 24, y: depth * 24 }
-  const [pos, setPos] = useState(start)
+  // Windows opened on top of others start a little lower and to the right. Phones have no room for it.
+  const [pos, setPos] = useState(() => {
+    if (at) return placeAt(at)
+    const step = window.innerWidth < 640 ? 0 : cascade * 24
+    return { x: step, y: step }
+  })
 
-  // Focus the scrolling body so arrow keys work at once; give focus back on close.
+  // Closing gives focus back to whatever opened the window. Declared before the effect that moves it.
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null
-    bodyRef.current?.focus()
     return () => opener?.focus()
   }, [])
 
+  // Opened or restored: focus the form field, or the scrolling body so arrow keys work at once.
+  useEffect(() => {
+    if (minimized || quiet) return
+    const content = bodyRef.current
+    ;(content?.querySelector<HTMLElement>('[data-autofocus]') ?? content)?.focus()
+  }, [minimized, quiet])
+
   // A smaller screen could leave a dragged window out of reach.
   useEffect(() => {
-    const recentre = () => setPos({ x: 0, y: 0 })
+    const recentre = () => setPos(at ? placeAt(at) : { x: 0, y: 0 })
     window.addEventListener('resize', recentre)
     return () => window.removeEventListener('resize', recentre)
-  }, [])
+  }, [at])
 
   const startDrag = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest('button')) return
@@ -164,17 +300,20 @@ const Popup = ({ name, depth, onFront, onClose }: PopupProps) => {
       ref={areaRef}
       role="dialog"
       aria-label={title}
-      style={{ zIndex: 20 + depth }}
+      // Hidden, not unmounted, when minimized: scroll position and typed text stay.
+      style={{ zIndex: 20 + depth, display: minimized ? 'none' : undefined }}
       className="pointer-events-none fixed inset-x-0 bottom-[var(--taskbar-h)] top-0 flex items-center justify-center p-3 sm:p-6"
     >
       <Window
         title={title}
-        buttons={['×']}
+        icon={<XpIcon name={icon} />}
+        buttons={['_', '×']}
+        onMinimize={() => onMinimize(name)}
         onClose={() => onClose(name)}
         onTitlePointerDown={startDrag}
         onPointerDownCapture={() => onFront(name)}
         style={{ transform: `translate(${pos.x}px, ${pos.y}px)` }}
-        className="pointer-events-auto flex max-h-full w-full max-w-3xl flex-col md:max-h-[80%]"
+        className={`pointer-events-auto flex max-h-full w-full flex-col md:max-h-[80%] ${width}`}
         bodyClassName="flex min-h-0 flex-col"
       >
         <div
@@ -193,38 +332,84 @@ const Popup = ({ name, depth, onFront, onClose }: PopupProps) => {
 /** Holds the open popups for a retro page. `/?open=<name>` starts with that one open. */
 export const PopupProvider = ({ children }: { children: ReactNode }) => {
   const { query } = useRouter()
-  // Back to front.
+  // In the order they were opened.
+  const [opened, setOpened] = useState<PopupName[]>([])
+  // The ones on screen, back to front. An opened window missing from here is minimized.
   const [stack, setStack] = useState<PopupName[]>([])
 
-  const open = useCallback(
-    (name: PopupName) =>
-      setStack((s) => (s.at(-1) === name ? s : [...s.filter((n) => n !== name), name])),
-    [],
-  )
-  const close = useCallback((name: PopupName) => setStack((s) => s.filter((n) => n !== name)), [])
+  const [quiet, setQuiet] = useState<PopupName[]>([])
+
+  const open = useCallback((name: PopupName) => {
+    setQuiet((q) => (q.includes(name) ? q.filter((n) => n !== name) : q))
+    setOpened((o) => (o.includes(name) ? o : [...o, name]))
+    setStack((s) => (s.at(-1) === name ? s : [...s.filter((n) => n !== name), name]))
+  }, [])
+  const leaveOpen = useCallback((names: PopupName[]) => {
+    const add = (list: PopupName[]) => [...names.filter((n) => !list.includes(n)), ...list]
+    setQuiet(names)
+    setOpened(add)
+    setStack(add)
+  }, [])
+  const minimize = useCallback((name: PopupName) => {
+    setStack((s) => s.filter((n) => n !== name))
+    document.getElementById(taskId(name))?.focus()
+  }, [])
+  const close = useCallback((name: PopupName) => {
+    setOpened((o) => o.filter((n) => n !== name))
+    setStack((s) => s.filter((n) => n !== name))
+  }, [])
 
   useEffect(() => {
     if (isPopupName(query.open)) open(query.open)
   }, [query.open, open])
 
+  const front = stack.at(-1)
   useEffect(() => {
-    if (!stack.length) return
+    if (!front) return
     const onKey = (e: KeyboardEvent) => {
       // An open Start menu is on top, so Escape closes that first.
       if (e.key !== 'Escape' || document.querySelector('.retro-start-menu')) return
-      setStack((s) => s.slice(0, -1))
+      close(front)
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [stack.length])
+  }, [front, close])
+
+  const context = useMemo(
+    () => ({
+      open,
+      minimize,
+      close,
+      leaveOpen,
+      windows: opened.map((name) => ({
+        name,
+        title: POPUPS[name].title,
+        icon: POPUPS[name].icon,
+        front: name === front,
+      })),
+    }),
+    [open, minimize, close, leaveOpen, opened, front],
+  )
 
   return (
-    <OpenPopup.Provider value={open}>
+    <PopupsContext.Provider value={context}>
       {children}
       {/* Fixed order, stacked by z-index: moving DOM nodes would lose their scroll position. */}
-      {NAMES.filter((n) => stack.includes(n)).map((n) => (
-        <Popup key={n} name={n} depth={stack.indexOf(n)} onFront={open} onClose={close} />
+      {NAMES.filter((n) => opened.includes(n)).map((n) => (
+        <Popup
+          key={n}
+          name={n}
+          depth={Math.max(0, stack.indexOf(n))}
+          cascade={
+            stack.slice(0, Math.max(0, stack.indexOf(n))).filter((s) => !POPUPS[s].at).length
+          }
+          minimized={!stack.includes(n)}
+          quiet={quiet.includes(n)}
+          onFront={open}
+          onMinimize={minimize}
+          onClose={close}
+        />
       ))}
-    </OpenPopup.Provider>
+    </PopupsContext.Provider>
   )
 }

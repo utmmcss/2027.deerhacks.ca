@@ -1,4 +1,6 @@
-// Import-free so `node --test` can load it directly.
+// Type imports only, so `node --test` can load it directly.
+import type { XpIconName } from './win95/XpIcon'
+
 export const EVENT_DATE_LABEL = 'Winter 2027 · dates soon'
 
 export const SCHEDULE_TRACKS: string[] = [
@@ -18,10 +20,13 @@ export const DASHBOARD_PAGES: Record<string, string> = {
   '/dashboard/workshop-qr': 'Workshop QR',
 }
 
-/** Desktop popups (Popups.tsx). `/?open=<name>` opens one on load. */
-export const POPUP_NAMES = ['past', 'schedule', 'code', 'privacy'] as const
-export type PopupName = (typeof POPUP_NAMES)[number]
-export const isPopupName = (v: unknown): v is PopupName => POPUP_NAMES.includes(v as PopupName)
+/** The site's own popups (Popups.tsx). `/?open=<name>` opens one on load. */
+export const POPUP_NAMES = ['past', 'schedule', 'code', 'privacy', 'preregister'] as const
+/** Popups behind the joke files on the home desktop (home/Mess.tsx). */
+export const JUNK_NAMES = ['todo', 'main', 'cmd', 'zip1', 'zip2', 'zip3', 'homework', 'bin'] as const
+export type PopupName = (typeof POPUP_NAMES)[number] | (typeof JUNK_NAMES)[number]
+export const isPopupName = (v: unknown): v is PopupName =>
+  [...POPUP_NAMES, ...JUNK_NAMES].includes(v as PopupName)
 export const popupHref = (name: PopupName) => `/?open=${name}`
 
 /** Opens a page, or a popup over the current page. */
@@ -29,22 +34,65 @@ export type NavLink = { label: string } & ({ href: string } | { popup: PopupName
 
 export const SPONSOR_CONTACT = 'mailto:mcss@utmsu.ca'
 
-const PAGE_LINKS: NavLink[] = [
+/** The home desktop's icons, also the left column of the Start menu. */
+export const desktopLinks = (applyOpen: boolean): NavLink[] => [
+  applyOpen ? { label: 'Apply', href: '/login' } : { label: 'Pre-register', popup: 'preregister' },
+  { label: 'Schedule', popup: 'schedule' },
   { label: 'Code of Conduct', popup: 'code' },
+  { label: 'Past DeerHacks', popup: 'past' },
+]
+
+/** Joke files strewn over the home desktop. x and y are % of the desktop, used on wide screens. */
+export const JUNK_FILES: {
+  label: string
+  icon: XpIconName
+  popup: PopupName
+  x: number
+  y: number
+}[] = [
+  { label: 'deerhacks_ FINAL.zip', icon: 'zip', popup: 'zip1', x: 10, y: 3 },
+  { label: 'deerhacks_ FINAL_v2.zip', icon: 'zip', popup: 'zip2', x: 18.5, y: 11 },
+  { label: 'USE THIS ONE.zip', icon: 'zip', popup: 'zip3', x: 11.5, y: 27 },
+  { label: 'todo.txt', icon: 'document', popup: 'todo', x: 28, y: 4 },
+  { label: 'main (copy) (2).py', icon: 'document', popup: 'main', x: 24, y: 33 },
+  { label: 'homework', icon: 'folder', popup: 'homework', x: 14.5, y: 50 },
+  { label: 'Command Prompt', icon: 'terminal', popup: 'cmd', x: 5, y: 70 },
+  { label: 'Recycle Bin', icon: 'bin', popup: 'bin', x: 92, y: 85 },
+]
+
+/** Windows already open when the home page loads on a wide screen, back to front. */
+export const LEFT_OPEN: PopupName[] = ['main', 'todo', 'cmd']
+
+/** The rest of the site, in the Start menu's right column. */
+export const startMenuLinks = (fullHome: boolean): NavLink[] => [
+  ...(fullHome
+    ? [
+        { label: 'About', href: '/#about' },
+        { label: 'FAQ', href: '/#faq' },
+        { label: 'Sponsors', href: '/#sponsors' },
+      ]
+    : []),
   { label: 'Privacy', popup: 'privacy' },
 ]
 
-export const retroNavLinks = (fullHome: boolean): NavLink[] =>
-  fullHome
-    ? [
-        { label: 'About', href: '/#about' },
-        { label: 'Schedule', href: '/#schedule' },
-        { label: 'FAQ', href: '/#faq' },
-        { label: 'Sponsors', href: '/#sponsors' },
-        { label: 'Full schedule', popup: 'schedule' },
-        ...PAGE_LINKS,
-      ]
-    : [{ label: 'Schedule', popup: 'schedule' }, ...PAGE_LINKS]
+export const LINK_ICONS: Record<string, XpIconName> = {
+  'Pre-register': 'mail',
+  Apply: 'mail',
+  Schedule: 'calendar',
+  'Code of Conduct': 'document',
+  'Past DeerHacks': 'folder',
+  About: 'globe',
+  FAQ: 'question',
+  Sponsors: 'people',
+  Privacy: 'lock',
+}
+
+/** Hackers can apply now; until then the site collects emails instead. */
+export const applicationsOpen = (t: {
+  dashboard: boolean
+  signupHacker: boolean
+  applicationsPaused: boolean
+}) => t.dashboard && t.signupHacker && !t.applicationsPaused
 
 /** Start menu entry for the visitor's account. Log Off sits next to Dashboard in the menu itself. */
 export const accountLink = (loggedIn: boolean) =>
