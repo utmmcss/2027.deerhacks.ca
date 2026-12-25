@@ -874,10 +874,6 @@
   display: contents;
 }
 
-.retro-theme .xp-sticky {
-  display: none;
-}
-
 /* Knocked out of line a little. */
 .retro-theme .xp-desktop-icons > [role='group'] a {
   position: relative;
@@ -902,35 +898,15 @@
     left: var(--x);
     top: var(--y);
   }
-
-  .retro-theme .xp-sticky {
-    position: absolute;
-    display: block;
-    width: 132px;
-    min-height: 120px;
-    margin: 0;
-    padding: 16px 12px;
-    background: linear-gradient(170deg, #fff7a8, #fbe66b);
-    color: #3b3410;
-    font: 17px/1.25 'Segoe Print', 'Comic Sans MS', cursive;
-    box-shadow: 2px 4px 6px rgb(0 0 0 / 0.35);
-  }
-
-  .retro-theme .xp-sticky-1 {
-    left: 21%;
-    top: 63%;
-    transform: rotate(-4deg);
-  }
-
-  .retro-theme .xp-sticky-2 {
-    left: max(31%, calc(21% + 126px));
-    top: 77%;
-    background: linear-gradient(170deg, #ffd3e6, #ffabcb);
-    transform: rotate(3deg);
-  }
 }
 
 /* What is inside the junk (home/Mess.tsx). */
+.retro-theme .win-progress.xp-copy-stuck::before {
+  left: 2px;
+  width: calc(100% - 16px);
+  animation: none;
+}
+
 .retro-theme .xp-notepad,
 .retro-theme .xp-cmd {
   margin: 0;

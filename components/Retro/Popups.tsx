@@ -15,7 +15,7 @@ import {
 } from 'react'
 
 import CommandPrompt from './home/CommandPrompt'
-import { Homework, MainPy, RecycleBin, Todo, WrongZip } from './home/Mess'
+import { CopyingFiles, Homework, MainPy, RecycleBin, Todo, WrongZip } from './home/Mess'
 import { isPopupName, popupHref, type PopupName } from './content'
 import PreregisterDialog from './PreregisterDialog'
 import { Window, XpIcon, type XpIconName } from './win95'
@@ -143,6 +143,14 @@ const POPUPS: Record<
     body: <Homework />,
     bodyClass: 'p-4',
     width: 'max-w-sm',
+  },
+  copy: {
+    title: 'Copying...',
+    icon: 'folder',
+    body: <CopyingFiles />,
+    bodyClass: 'p-4',
+    width: 'max-w-xs',
+    at: { x: -0.21, y: 0.25 },
   },
   bin: {
     title: 'Recycle Bin',

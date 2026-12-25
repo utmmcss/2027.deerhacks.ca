@@ -94,6 +94,15 @@ export const WrongZip = ({
   </div>
 )
 
+export const CopyingFiles = () => (
+  <div className="text-sm">
+    <p className="m-0">Copying node_modules</p>
+    <p className="m-0 truncate">From &apos;Desktop&apos; to &apos;Desktop (2)&apos;</p>
+    <div aria-hidden="true" className="win-progress xp-copy-stuck my-3" />
+    <p className="m-0">99% done. 4,294,967,296 minutes remaining</p>
+  </div>
+)
+
 export const Homework = () => <p className="m-0 py-8 text-center text-sm">This folder is empty.</p>
 
 const TRASH = [

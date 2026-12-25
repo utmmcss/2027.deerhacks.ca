@@ -55,10 +55,6 @@ const Hero = () => {
             </PopupLink>
           ))}
         </div>
-        <div aria-hidden="true">
-          <p className="xp-sticky xp-sticky-1">it was a missing semicolon. 6 hours.</p>
-          <p className="xp-sticky xp-sticky-2">eat something that isn&apos;t chips</p>
-        </div>
       </div>
     </section>
   )

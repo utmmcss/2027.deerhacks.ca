@@ -23,7 +23,7 @@ export const DASHBOARD_PAGES: Record<string, string> = {
 /** The site's own popups (Popups.tsx). `/?open=<name>` opens one on load. */
 export const POPUP_NAMES = ['past', 'schedule', 'code', 'privacy', 'preregister'] as const
 /** Popups behind the joke files on the home desktop (home/Mess.tsx). */
-export const JUNK_NAMES = ['todo', 'main', 'cmd', 'zip1', 'zip2', 'zip3', 'homework', 'bin'] as const
+export const JUNK_NAMES = ['todo', 'main', 'cmd', 'zip1', 'zip2', 'zip3', 'homework', 'copy', 'bin'] as const
 export type PopupName = (typeof POPUP_NAMES)[number] | (typeof JUNK_NAMES)[number]
 export const isPopupName = (v: unknown): v is PopupName =>
   [...POPUP_NAMES, ...JUNK_NAMES].includes(v as PopupName)
@@ -56,12 +56,13 @@ export const JUNK_FILES: {
   { label: 'todo.txt', icon: 'document', popup: 'todo', x: 28, y: 4 },
   { label: 'main (copy) (2).py', icon: 'document', popup: 'main', x: 24, y: 33 },
   { label: 'homework', icon: 'folder', popup: 'homework', x: 14.5, y: 50 },
+  { label: 'node_modules', icon: 'folder', popup: 'copy', x: 29, y: 47.5 },
   { label: 'Command Prompt', icon: 'terminal', popup: 'cmd', x: 5, y: 70 },
   { label: 'Recycle Bin', icon: 'bin', popup: 'bin', x: 92, y: 85 },
 ]
 
 /** Windows already open when the home page loads on a wide screen, back to front. */
-export const LEFT_OPEN: PopupName[] = ['main', 'todo', 'cmd']
+export const LEFT_OPEN: PopupName[] = ['main', 'todo', 'copy', 'cmd']
 
 /** The rest of the site, in the Start menu's right column. */
 export const startMenuLinks = (fullHome: boolean): NavLink[] => [
