@@ -7,7 +7,7 @@ test('coming-soon Start menu has no in-page anchors', () =>
 test('full home Start menu links the home sections', () =>
   assert.deepEqual(
     startMenuLinks(true).filter((l) => l.href?.startsWith('/#')).map((l) => l.href),
-    ['/#about', '/#faq', '/#sponsors']))
+    ['/#about', '/#faq']))
 test('the Start menu reaches every popup', () => {
   for (const full of [false, true]) {
     const popups = [...desktopLinks(false), ...startMenuLinks(full)].map((l) => l.popup)

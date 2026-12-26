@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 
-// Column order in icons-16.png; the first eight are also icons-24.png. Must match
+// Column order in icons-16.png; the first nine are also icons-24.png. Must match
 // docs/arcade/make_icons.py.
 const NAMES = [
   'folder',
@@ -11,10 +11,10 @@ const NAMES = [
   'terminal',
   'bin',
   'question',
+  'people',
   'computer',
   'lock',
   'globe',
-  'people',
   'key',
   'power',
   'shield',

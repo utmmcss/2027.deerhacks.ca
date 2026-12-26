@@ -1,7 +1,6 @@
 import About from './home/About'
 import Faq from './home/Faq'
 import Hero from './home/Hero'
-import PastSponsors from './home/PastSponsors'
 import ScheduleTape from './home/ScheduleTape'
 import RetroLayout from './RetroLayout'
 
@@ -15,7 +14,6 @@ const RetroHome = () => (
       <About />
       <ScheduleTape />
       <Faq />
-      <PastSponsors />
     </div>
   </RetroLayout>
 )

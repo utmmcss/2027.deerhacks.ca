@@ -21,7 +21,7 @@ export const DASHBOARD_PAGES: Record<string, string> = {
 }
 
 /** The site's own popups (Popups.tsx). `/?open=<name>` opens one on load. */
-export const POPUP_NAMES = ['past', 'schedule', 'code', 'privacy', 'preregister'] as const
+export const POPUP_NAMES = ['past', 'schedule', 'sponsors', 'code', 'privacy', 'preregister'] as const
 /** Popups behind the joke files on the home desktop (home/Mess.tsx). */
 export const JUNK_NAMES = ['todo', 'main', 'cmd', 'zip1', 'zip2', 'zip3', 'homework', 'copy', 'bin'] as const
 export type PopupName = (typeof POPUP_NAMES)[number] | (typeof JUNK_NAMES)[number]
@@ -40,6 +40,7 @@ export const desktopLinks = (applyOpen: boolean): NavLink[] => [
   { label: 'Schedule', popup: 'schedule' },
   { label: 'Code of Conduct', popup: 'code' },
   { label: 'Past DeerHacks', popup: 'past' },
+  { label: 'Sponsors', popup: 'sponsors' },
 ]
 
 /** Joke files strewn over the home desktop. x and y are % of the desktop, used on wide screens. */
@@ -57,7 +58,7 @@ export const JUNK_FILES: {
   { label: 'main (copy) (2).py', icon: 'document', popup: 'main', x: 24, y: 33 },
   { label: 'homework', icon: 'folder', popup: 'homework', x: 14.5, y: 50 },
   { label: 'node_modules', icon: 'folder', popup: 'copy', x: 29, y: 47.5 },
-  { label: 'Command Prompt', icon: 'terminal', popup: 'cmd', x: 5, y: 70 },
+  { label: 'Command Prompt', icon: 'terminal', popup: 'cmd', x: 7, y: 72 },
   { label: 'Recycle Bin', icon: 'bin', popup: 'bin', x: 92, y: 85 },
 ]
 
@@ -70,7 +71,6 @@ export const startMenuLinks = (fullHome: boolean): NavLink[] => [
     ? [
         { label: 'About', href: '/#about' },
         { label: 'FAQ', href: '/#faq' },
-        { label: 'Sponsors', href: '/#sponsors' },
       ]
     : []),
   { label: 'Privacy', popup: 'privacy' },

@@ -18,6 +18,7 @@ import CommandPrompt from './home/CommandPrompt'
 import { CopyingFiles, Homework, MainPy, RecycleBin, Todo, WrongZip } from './home/Mess'
 import { isPopupName, popupHref, type PopupName } from './content'
 import PreregisterDialog from './PreregisterDialog'
+import Sponsors from './Sponsors'
 import { Window, XpIcon, type XpIconName } from './win95'
 
 const CodeOfConduct = dynamic(() => import('./CodeOfConduct'))
@@ -76,6 +77,13 @@ const POPUPS: Record<
 > = {
   past: { title: 'Past DeerHacks', icon: 'folder', body: <PastDeerHacks />, bodyClass: 'p-3' },
   schedule: { title: 'Schedule', icon: 'calendar', body: <Schedule />, bodyClass: 'p-3' },
+  sponsors: {
+    title: 'Sponsors',
+    icon: 'people',
+    body: <Sponsors />,
+    bodyClass: 'p-4',
+    width: 'max-w-xl',
+  },
   code: { title: 'Code of Conduct', icon: 'document', body: <CodeOfConduct />, bodyClass: TEXT },
   privacy: { title: 'Privacy Policy', icon: 'lock', body: <PrivacyPolicy />, bodyClass: TEXT },
   preregister: {
@@ -91,7 +99,7 @@ const POPUPS: Record<
     body: <Todo />,
     bodyClass: '',
     width: 'max-w-xs',
-    at: { x: 0, y: -0.17 },
+    at: { x: -0.06, y: -0.17 },
   },
   main: {
     title: 'main (copy) (2).py - Notepad',
@@ -99,7 +107,7 @@ const POPUPS: Record<
     body: <MainPy />,
     bodyClass: '',
     width: 'max-w-sm',
-    at: { x: 0.29, y: -0.19 },
+    at: { x: 0.19, y: -0.19 },
   },
   cmd: {
     title: 'Command Prompt',

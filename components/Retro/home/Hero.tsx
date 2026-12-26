@@ -59,6 +59,21 @@ const Hero = () => {
           ))}
         </div>
       </div>
+      {/* MLH's embed for member events, from mlh.com/brand-guidelines. The badge changes each season. */}
+      <a
+        className="xp-mlh-badge"
+        href="https://www.mlh.com/na?utm_source=na-hackathon&utm_medium=TrustBadge&utm_campaign=2027-season&utm_content=white"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="https://logged-assets.s3.amazonaws.com/trust-badge/2027/mlh-trust-badge-2027-white.svg"
+          alt="Major League Hacking 2027 Hackathon Season"
+          width={393}
+          height={688}
+        />
+      </a>
     </section>
   )
 }
