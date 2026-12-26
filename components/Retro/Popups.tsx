@@ -309,7 +309,8 @@ const Popup = ({
       role="dialog"
       aria-label={title}
       // Hidden, not unmounted, when minimized: scroll position and typed text stay.
-      style={{ zIndex: 20 + depth, display: minimized ? 'none' : undefined }}
+      // Every other level is free, for the deer to stand on a window and behind the next one.
+      style={{ zIndex: 20 + depth * 2, display: minimized ? 'none' : undefined }}
       className="pointer-events-none fixed inset-x-0 bottom-[var(--taskbar-h)] top-0 flex items-center justify-center p-3 sm:p-6"
     >
       <Window

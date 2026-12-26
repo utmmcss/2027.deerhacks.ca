@@ -231,7 +231,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 30;
+  z-index: 60;
   display: flex;
   height: var(--taskbar-h);
   color: #fff;
@@ -898,6 +898,58 @@
     left: var(--x);
     top: var(--y);
   }
+}
+
+/* The pixel deer (home/DesktopDeer.tsx) walks along the taskbar, behind the icons. The icon box
+   covers the desktop, so it lets clicks through to the deer. */
+.retro-theme .xp-desktop {
+  position: relative;
+}
+
+.retro-theme .xp-desktop-icons {
+  pointer-events: none;
+}
+
+.retro-theme .xp-desktop-icons a {
+  pointer-events: auto;
+}
+
+.retro-theme .xp-deer {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 80px;
+  height: 80px;
+  padding: 0;
+  border: 0;
+  background: url('/home/desktop/deer-sprite.png') 0 0 / 320px 800px no-repeat;
+  image-rendering: pixelated;
+  cursor: grab;
+  touch-action: none;
+  transform: translateX(calc(42vw - 34px));
+}
+
+.retro-theme .xp-deer:active {
+  cursor: grabbing;
+}
+
+/* main must not be a layer of its own here, or the deer could never stand in front of a window. */
+.retro-theme main:has(.xp-desktop) {
+  z-index: auto;
+}
+
+.retro-theme .xp-deer:disabled {
+  cursor: default;
+}
+
+/* While the deer holds the cursor in its mouth. */
+.retro-theme .xp-cursor-stolen,
+.retro-theme .xp-cursor-stolen * {
+  cursor: none !important;
+}
+
+.retro-theme .xp-deer:focus-visible {
+  outline: 1px dotted #fff;
 }
 
 /* What is inside the junk (home/Mess.tsx). */

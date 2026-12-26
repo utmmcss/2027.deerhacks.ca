@@ -7,6 +7,8 @@ import { applicationsOpen, desktopLinks, JUNK_FILES, LEFT_OPEN, LINK_ICONS } fro
 import { PopupLink, usePopups } from '../Popups'
 import { XpIcon } from '../win95'
 
+import DesktopDeer from './DesktopDeer'
+
 /** The home page: a programmer's messy Windows XP desktop. The site's own links keep a tidy column. */
 const Hero = () => {
   const { toggles } = useFeatureToggle()
@@ -23,6 +25,7 @@ const Hero = () => {
     // Pulled up under main's pt-16 so the wallpaper reaches the top edge.
     <section className="xp-desktop -mt-16">
       <h1 className="sr-only">DeerHacks 2027</h1>
+      <DesktopDeer />
       <div className="xp-desktop-icons">
         <nav aria-label="Desktop">
           {desktopLinks(applicationsOpen(toggles)).map((link) => {
