@@ -784,12 +784,16 @@
   gap: 4px;
   width: 92px;
   padding: 4px 0;
-  color: #000;
+  color: #fff;
   font-family: var(--pixel-font);
   font-size: 18px;
   line-height: 1;
   text-align: center;
   text-decoration: none;
+  /* An outline one font pixel wide, so labels read on any part of the wallpaper. */
+  text-shadow:
+    0.08em 0 #000, -0.08em 0 #000, 0 0.08em #000, 0 -0.08em #000,
+    0.08em 0.08em #000, 0.08em -0.08em #000, -0.08em 0.08em #000, -0.08em -0.08em #000;
 }
 
 .retro-theme .xp-desktop-icons .xp-icon {
@@ -802,7 +806,7 @@
 
 .retro-theme .xp-desktop-icons a:hover span {
   background: #316ac5;
-  color: #fff;
+  text-shadow: none;
 }
 
 .retro-theme .xp-desktop-icons a:focus-visible {
@@ -812,7 +816,7 @@
 .retro-theme .xp-desktop-icons a:focus-visible span {
   outline: 1px dotted #fff;
   background: #316ac5;
-  color: #fff;
+  text-shadow: none;
 }
 
 /* Site links and junk files share one flow of icons... */
