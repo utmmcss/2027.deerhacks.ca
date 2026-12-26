@@ -2,6 +2,7 @@ import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } f
 
 import { useScreen } from '@/components/Monitor/ScreenContext'
 
+import { OWN_REST, say, type Topic } from './deerLines'
 import {
   type Action,
   catchAt,
@@ -25,6 +26,13 @@ const SCRUFF = 50 // how far above its feet the mouse holds it
 const IN_HAND = 59 // z-index: over every window, under the taskbar
 const HEADROOM = 24 // window tops nearer the top of the screen than this would hide it
 const EDGE = 12 // how close to a window's corners it walks
+const SPEECH = 4000 // how long a bubble stays
+const FIRST_REMARK = 10_000
+const TAIL = 8 // .xp-deer-bubble::after
+/** Top of its head above its feet, when standing and when lying down. */
+const HEAD = 58
+const HEAD_DOWN = 34
+const LYING: Action[] = ['doze', 'sleep', 'splat', 'pounce']
 
 type Platform = Ledge & { el: HTMLElement }
 
@@ -45,15 +53,19 @@ type Controls = { poke: () => void; grab: (event: ReactPointerEvent<HTMLButtonEl
 /**
  * A pixel deer that lives on the desktop. Click it to make it hop, or pick it up and drop it: it
  * lands on the taskbar or on top of a window, and is only ever as far forward as what it stands on.
+ * What it says is in deerLines.ts.
  */
 const DesktopDeer = () => {
   const { active, scene } = useScreen()
   const running = !active || scene === 'scene2'
   const ref = useRef<HTMLButtonElement>(null)
+  const bubbleRef = useRef<HTMLDivElement>(null)
   const controls = useRef<Controls>()
   // Kept so it carries on from there after the computer is switched off and on.
   const place = useRef<Pet>()
   const [still, setStill] = useState(true)
+  /** Its answer to a click, for screen readers. They are spared its other remarks. */
+  const [reply, setReply] = useState('')
 
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -65,8 +77,9 @@ const DesktopDeer = () => {
 
   useEffect(() => {
     const deer = ref.current
+    const bubble = bubbleRef.current
     const desktop = deer?.parentElement
-    if (!deer || !desktop || still || !running) return
+    if (!deer || !bubble || !desktop || still || !running) return
 
     const room = () => Math.max(0, desktop.clientWidth - SIZE)
     const floor = () => desktop.clientHeight
@@ -89,6 +102,8 @@ const DesktopDeer = () => {
     let speed = { x: 0, y: 0 }
     let peak = pet.y
     let letGo: (() => void) | null = null
+    let line = ''
+    let spokeAt = performance.now() - OWN_REST + FIRST_REMARK
     let onLeft = 0 // where the window it stands on was last frame
 
     const measure = (el: HTMLElement): Platform => {
@@ -123,9 +138,47 @@ const DesktopDeer = () => {
       deer.style.transform = `translate(${x}px, ${y}px) scaleX(${pet.left ? -1 : 1})`
       deer.style.zIndex = z ? String(z) : ''
     }
+    /** Keeps the bubble over its head and on the screen. */
+    const drawBubble = () => {
+      const talking = line !== '' && performance.now() - spokeAt < SPEECH
+      // Behind a window, the words would seem to come from the window.
+      const hidden = !letGo && !pet.air && !pet.front && covered(windows(), pet.x)
+      bubble.hidden = !talking || hidden
+      if (bubble.hidden) return
+      const { offsetWidth: width, offsetHeight: height } = bubble
+      const middle = pet.x + HALF
+      const most = Math.max(4, desktop.clientWidth - width - 4)
+      const x = Math.round(Math.min(most, Math.max(4, middle - width / 2)))
+      const above = pet.y - (LYING.includes(action) ? HEAD_DOWN : HEAD) - TAIL - height
+      const below = above < 4
+      bubble.classList.toggle('xp-deer-bubble-below', below)
+      const y = Math.round(below ? pet.y + TAIL + 4 : above)
+      bubble.style.transform = `translate(${x}px, ${y}px)`
+      bubble.style.setProperty('--tail', `${Math.round(middle - x)}px`)
+    }
+    const speak = (topic: Topic) => {
+      const now = performance.now()
+      const words = say(topic, { last: line, since: now - spokeAt }, Math.random)
+      if (!words) return
+      line = words
+      spokeAt = now
+      bubble.textContent = words
+      if (topic === 'poke' || topic === 'annoyed') setReply(words)
+    }
     const start = (next: Action) => {
       action = next
       tick = 0
+      if (
+        next === 'idle' ||
+        next === 'snack' ||
+        next === 'hack' ||
+        next === 'sleep' ||
+        next === 'pounce' ||
+        next === 'held' ||
+        next === 'splat'
+      ) {
+        speak(next)
+      }
       // The deer has the cursor now, so the real one disappears.
       desktop.classList.toggle('xp-cursor-stolen', next === 'pounce')
     }
@@ -287,6 +340,7 @@ const DesktopDeer = () => {
         step(now)
       }
       draw()
+      drawBubble()
     }
 
     const grab = (event: ReactPointerEvent<HTMLButtonElement>) => {
@@ -347,12 +401,15 @@ const DesktopDeer = () => {
       lastPounce = performance.now()
       clicks += 1
       start(clicks % 5 ? 'hop' : 'oops')
+      speak(clicks % 5 ? 'poke' : 'annoyed')
     }
     controls.current = { poke, grab }
 
     const wake = () => {
       lastSeen = performance.now()
-      if (action === 'doze' || action === 'sleep') start('idle')
+      if (action !== 'doze' && action !== 'sleep') return
+      start('idle')
+      speak('wake')
     }
     const giveBack = () => {
       if (action === 'pounce') start('idle')
@@ -379,6 +436,7 @@ const DesktopDeer = () => {
     return () => {
       letGo?.()
       controls.current = undefined
+      bubble.hidden = true
       desktop.classList.remove('xp-cursor-stolen')
       cancelAnimationFrame(request)
       window.removeEventListener('pointermove', onMove)
@@ -390,15 +448,21 @@ const DesktopDeer = () => {
   }, [running, still])
 
   return (
-    <button
-      ref={ref}
-      type="button"
-      aria-label="Pet the deer"
-      disabled={still}
-      className="xp-deer"
-      onPointerDown={(event) => controls.current?.grab(event)}
-      onClick={() => controls.current?.poke()}
-    />
+    <>
+      <button
+        ref={ref}
+        type="button"
+        aria-label="Pet the deer"
+        disabled={still}
+        className="xp-deer"
+        onPointerDown={(event) => controls.current?.grab(event)}
+        onClick={() => controls.current?.poke()}
+      />
+      <div ref={bubbleRef} className="xp-deer-bubble" aria-hidden hidden />
+      <span role="status" className="sr-only">
+        {reply}
+      </span>
+    </>
   )
 }
 

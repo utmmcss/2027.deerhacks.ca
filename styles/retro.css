@@ -804,7 +804,7 @@
   padding: 1px;
 }
 
-.retro-theme .xp-desktop-icons a:hover span {
+.retro-theme .xp-desktop-icons a:is(:hover, .xp-selected) span {
   background: #316ac5;
   text-shadow: none;
 }
@@ -852,6 +852,14 @@
     left: var(--x);
     top: var(--y);
   }
+}
+
+/* The box dragged out on the empty desktop (home/DesktopSelection.tsx). */
+.retro-theme .xp-selection {
+  position: absolute;
+  border: 1px solid #3399ff;
+  background: rgb(0 102 204 / 0.35);
+  pointer-events: none;
 }
 
 /* MLH's season badge hangs from the top right corner, behind any open window. */
@@ -941,6 +949,46 @@
 
 .retro-theme .xp-deer:focus-visible {
   outline: 1px dotted #fff;
+}
+
+/* What the deer says: an XP balloon with stepped corners, over the windows and under the taskbar.
+   DesktopDeer.tsx places it, with --tail as the tail's distance from its left side. */
+.retro-theme .xp-deer-bubble {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 59;
+  width: max-content;
+  max-width: 220px;
+  padding: 5px 8px;
+  background: #ffffe1;
+  box-shadow: 0 -2px #000, 0 2px #000, -2px 0 #000, 2px 0 #000;
+  color: #000;
+  font-family: var(--pixel-font);
+  font-size: 16px;
+  line-height: 18px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.retro-theme .xp-deer-bubble[hidden] {
+  display: none;
+}
+
+.retro-theme .xp-deer-bubble::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: clamp(4px, calc(var(--tail) - 6px), calc(100% - 16px));
+  width: 12px;
+  height: 8px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h6v2H5v1H4v1H2V3H1V2H0z'/%3E%3Cpath fill='%23ffffe1' d='M1 0h4v2H4v1H2V2H1z'/%3E%3C/svg%3E");
+}
+
+.retro-theme .xp-deer-bubble-below::after {
+  top: auto;
+  bottom: 100%;
+  transform: scaleY(-1);
 }
 
 /* What is inside the junk (home/Mess.tsx). */
