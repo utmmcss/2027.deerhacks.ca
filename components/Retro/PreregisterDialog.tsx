@@ -60,7 +60,7 @@ const PreregisterDialog = () => {
 
   return (
     <div className="flex gap-4 text-sm">
-      <span className="shrink-0 text-[40px] leading-none">
+      <span className="xp-icon-large shrink-0">
         <XpIcon name="mail" />
       </span>
       <div className="min-w-0 flex-1">

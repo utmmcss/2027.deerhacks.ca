@@ -313,6 +313,16 @@
   flex: none;
   width: 1em;
   height: 1em;
+  background: url('/home/desktop/icons-16.png') calc(var(--icon) * -1em) 0 / 17em 1em no-repeat;
+  image-rendering: pixelated;
+}
+
+/* The 24x24 art, which only has the first eight icons. */
+.retro-theme .xp-desktop-icons .xp-icon,
+.retro-theme .xp-icon-large .xp-icon {
+  background-image: url('/home/desktop/icons-24.png');
+  background-size: 8em 1em;
+  font-size: 48px;
 }
 
 .retro-theme .win-titlebar > .xp-icon {
@@ -523,11 +533,6 @@
 
 .retro-theme .xp-start-item .xp-icon {
   font-size: 32px;
-}
-
-.retro-theme .xp-start-side .xp-icon,
-.retro-theme .xp-start-footer .xp-icon {
-  font-size: 24px;
 }
 
 .retro-theme .xp-start-main li:first-child {
@@ -843,8 +848,7 @@
 }
 
 .retro-theme .xp-desktop-icons .xp-icon {
-  font-size: 48px;
-  filter: drop-shadow(1px 2px 1px rgb(0 0 0 / 0.35));
+  filter: drop-shadow(2px 2px 0 rgb(0 0 0 / 0.35));
 }
 
 .retro-theme .xp-desktop-icons span {

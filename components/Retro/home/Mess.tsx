@@ -75,7 +75,7 @@ export const WrongZip = ({
   next?: { file: string; popup: PopupName }
 }) => (
   <div className="flex items-start gap-3">
-    <span className="text-[36px]">
+    <span className="xp-icon-large">
       <XpIcon name="question" />
     </span>
     <div className="min-w-0 flex-1 text-sm">
