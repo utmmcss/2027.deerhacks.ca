@@ -98,14 +98,18 @@ const DesktopDeer = () => {
         el,
         left: left - box.left,
         right: right - box.left,
-        top: top - box.top,
+        top: top - box.top - 4, // the frame is drawn 4px outside the box
         bottom: bottom - box.top,
         z: Number(el.parentElement?.style.zIndex) || 0,
       }
     }
     /** Every window on screen. Minimized ones have no size. */
     const windows = () =>
-      Array.from(document.querySelectorAll<HTMLElement>('[role="dialog"] > .win-window'))
+      Array.from(
+        document.querySelectorAll<HTMLElement>(
+          '[role="dialog"] > .win-window, .xp-desktop-message > .win-window',
+        ),
+      )
         .filter((el) => el.offsetWidth > 0)
         .map(measure)
     const standing = () => (pet.on?.isConnected && pet.on.offsetWidth ? measure(pet.on) : null)

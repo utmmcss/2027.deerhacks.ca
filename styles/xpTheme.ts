@@ -10,9 +10,21 @@ const fieldEdge = '#7f9db9'
 const blue = '#0b5bd3'
 const tahoma = "Tahoma, Verdana, 'Segoe UI', sans-serif"
 const pixel = "'VT323', monospace"
-const titleBar =
-  'linear-gradient(to bottom, #3d95ff 0%, #0a5fd8 8%, #0058e6 40%, #0a5fd8 88%, #0049c0 100%)'
-const closeButton = 'linear-gradient(135deg, #f08a6a, #e04a2a 60%, #c23a1a)'
+const titleFont = "W95FA, Tahoma, sans-serif"
+// These match .win-window, .win-titlebar and .win-titlebar-btn in retro.css.
+const titleBar = 'linear-gradient(#0058e6 calc(100% - 2px), #0046b8 0)'
+const windowFrame = [
+  '0 -2px #5b9bff',
+  '0 2px #0058e6',
+  '-2px 0 #0058e6',
+  '2px 0 #0058e6',
+  '0 0 0 2px #0a1f6b',
+  '0 -4px #0a1f6b',
+  '0 4px #0a1f6b',
+  '-4px 0 #0a1f6b',
+  '4px 0 #0a1f6b',
+  '6px 6px 0 2px rgb(0 0 0 / 0.35)',
+].join(', ')
 // global.css gives every scrollbar the dark site colours.
 const scrollbars = {
   '&::-webkit-scrollbar, & ::-webkit-scrollbar': { width: 14, height: 14 },
@@ -155,26 +167,23 @@ const xpMuiTheme = createTheme(retroMuiTheme, {
       styleOverrides: {
         paper: {
           ...plainPaper,
-          border: '3px solid #0058e6',
-          borderTop: 0,
-          borderRadius: '8px 8px 0 0',
           overflowX: 'hidden',
-          boxShadow: '3px 3px 0 rgb(0 0 0 / 0.35)',
+          boxShadow: windowFrame,
           '& > .MuiDialogTitle-root': {
             flex: 'none',
-            margin: '0 -3px',
             minHeight: 30,
             padding: '6px 36px 6px 10px',
             background: titleBar,
-            textShadow: '1px 1px 0 rgb(0 0 40 / 0.6)',
+            textShadow: '0.08em 0 #ffffff',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             '&, & *': {
               color: '#ffffff',
-              fontFamily: tahoma,
-              fontSize: 13,
-              fontWeight: 700,
+              fontFamily: titleFont,
+              fontSize: 20,
+              letterSpacing: '0.08em',
+              fontWeight: 400,
               lineHeight: '18px',
             },
           },
@@ -186,18 +195,21 @@ const xpMuiTheme = createTheme(retroMuiTheme, {
             width: 22,
             height: 22,
             padding: 0,
-            border: '1px solid #ffffff',
-            borderRadius: 3,
-            background: closeButton,
+            border: '2px solid #ffffff',
+            borderRadius: 0,
+            background: '#e04a2a',
+            boxShadow: 'inset 2px 2px #f58d6c, inset -2px -2px #a82a14',
+            clipPath: 'var(--pixel-corners)',
             color: '#ffffff',
             '&:hover': { filter: 'brightness(1.12)' },
-            '&:focus-visible': { outline: '2px solid #ffffff' },
+            '&:focus-visible': { outline: '2px solid #ffe14a', outlineOffset: -2 },
             '& svg': { fontSize: 16 },
           },
           '& > .MuiIconButton-root.xp-back': {
             left: 3,
             right: 'auto',
-            background: 'linear-gradient(135deg, #5b9bff, #1c5fe0 60%, #1450c8)',
+            background: '#2f6fe8',
+            boxShadow: 'inset 2px 2px #6ba3ff, inset -2px -2px #1446b0',
             '& ~ .MuiDialogTitle-root': { paddingLeft: 34 },
           },
         },

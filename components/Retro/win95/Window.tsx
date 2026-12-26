@@ -1,4 +1,31 @@
-import { type ReactNode,useId } from 'react'
+import { type ReactNode, useId } from 'react'
+
+// Title bar symbols on a 5x5 grid.
+const GLYPHS: Record<string, string[]> = {
+  _: ['', '', '', '', '####'],
+  '□': ['#####', '#####', '#   #', '#   #', '#####'],
+  '×': ['#   #', ' # # ', '  #  ', ' # # ', '#   #'],
+}
+
+const Glyph = ({ name }: { name: string }) =>
+  GLYPHS[name] ? (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 5 5"
+      width={10}
+      height={10}
+      fill="currentColor"
+      shapeRendering="crispEdges"
+    >
+      <path
+        d={GLYPHS[name]
+          .flatMap((row, y) => row.split('').map((c, x) => (c === '#' ? `M${x} ${y}h1v1h-1z` : '')))
+          .join('')}
+      />
+    </svg>
+  ) : (
+    <>{name}</>
+  )
 
 type Props = {
   title: string
@@ -55,7 +82,7 @@ const Window = ({
         onPointerDown={onTitlePointerDown}
       >
         {icon}
-        <Title id={titleId} className="min-w-0 flex-1 truncate text-[15px] leading-none">
+        <Title id={titleId} className="min-w-0 flex-1 truncate leading-none">
           {title}
         </Title>
         {(onClose ? buttons.slice(0, -1) : buttons).map((g) =>
@@ -65,13 +92,13 @@ const Window = ({
               type="button"
               aria-label="Minimize"
               onClick={onMinimize}
-              className="win-titlebar-btn cursor-pointer text-[11px] font-bold leading-none hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+              className="win-titlebar-btn cursor-pointer hover:brightness-110"
             >
-              {g}
+              <Glyph name={g} />
             </button>
           ) : (
-            <span key={g} aria-hidden="true" className="win-titlebar-btn text-[11px] font-bold leading-none">
-              {g}
+            <span key={g} aria-hidden="true" className="win-titlebar-btn">
+              <Glyph name={g} />
             </span>
           ),
         )}
@@ -80,9 +107,9 @@ const Window = ({
             type="button"
             aria-label="Close"
             onClick={onClose}
-            className="win-titlebar-btn cursor-pointer text-base font-bold leading-none hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            className="win-titlebar-btn cursor-pointer hover:brightness-110"
           >
-            ×
+            <Glyph name="×" />
           </button>
         )}
       </div>

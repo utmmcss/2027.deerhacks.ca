@@ -24,11 +24,16 @@ import { XpIcon } from './win95'
 
 /** XP's four-pane flag. */
 const StartFlag = () => (
-  <svg aria-hidden="true" viewBox="1 5 21 19" className="xp-start-flag">
-    <path d="M3.200 8.700c2.500-1.500 5.300-1.500 7.800 0l-1 5.300c-2.500-1.400-5.200-1.400-7.800 0z" fill="#f4511e" />
-    <path d="M12.200 9.200c2.500 1.500 5.800 1.500 8.800 0l-1 5.300c-3 1.500-6.200 1.500-8.800 0z" fill="#8bd13f" />
-    <path d="M2 15.200c2.500-1.400 5.300-1.400 7.800 0l-1 5.400c-2.500-1.400-5.300-1.400-7.800 0z" fill="#4d9bff" />
-    <path d="M11 15.700c2.600 1.500 5.800 1.500 8.800 0l-1 5.400c-3 1.500-6.200 1.500-8.800 0z" fill="#ffc928" />
+  <svg
+    aria-hidden="true"
+    viewBox="0 0 9 9"
+    shapeRendering="crispEdges"
+    className="xp-start-flag"
+  >
+    <path d="M1 0h3v4H0V1h1z" fill="#f4511e" />
+    <path d="M5 1h4v3H8v1H5z" fill="#8bd13f" />
+    <path d="M0 5h4v3H0z" fill="#4d9bff" />
+    <path d="M5 6h3v3H5z" fill="#ffc928" />
   </svg>
 )
 
@@ -222,7 +227,7 @@ const RetroNav = () => {
           <button
             type="button"
             className="retro-task"
-            onClick={() => document.querySelector<HTMLElement>('#logon .win-btn')?.focus()}
+            onClick={() => document.querySelector<HTMLElement>('#logon .logon-tile')?.focus()}
           >
             <XpIcon name="key" />
             <span>Log On</span>

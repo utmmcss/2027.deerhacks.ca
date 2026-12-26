@@ -1,5 +1,5 @@
 import RetroLayout from '@/components/Retro/RetroLayout'
-import { PixelDeer, PixelWinterScene, Window } from '@/components/Retro/win95'
+import { PixelWinterScene, Window } from '@/components/Retro/win95'
 
 /** Development-only page: every Win95 piece. */
 export const getStaticProps = () =>
@@ -17,7 +17,6 @@ const RetroKit = () => (
       <Window title="Winter scene" bodyClassName="!p-1">
         <div className="relative">
           <PixelWinterScene />
-          <PixelDeer size={96} title="Pixel deer" className="absolute bottom-1 right-[8%]" />
         </div>
       </Window>
 
@@ -26,7 +25,6 @@ const RetroKit = () => (
           <button type="button" className="win-btn">OK</button>
           <button type="button" className="win-btn" disabled>Cancel</button>
           <input className="win-field" placeholder="Type here" aria-label="Sample field" />
-          <PixelDeer size={48} />
         </div>
       </Window>
     </div>

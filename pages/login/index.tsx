@@ -2,10 +2,8 @@ import { useSearchParams } from 'next/navigation'
 import { useRouter } from 'next/router'
 import { useEffect } from 'react'
 
-import DesktopScreen from '@/components/Retro/DesktopScreen'
-import LoadingDialog from '@/components/Retro/LoadingDialog'
 import { loginMessageKind, safeRedirect } from '@/components/Retro/login'
-import LoginDialog from '@/components/Retro/LoginDialog'
+import LoginScreen from '@/components/Retro/LoginScreen'
 import { useAPI } from '@/contexts/API'
 import { useAuth } from '@/contexts/Auth'
 import { useFeatureToggle } from '@/contexts/FeatureToggle'
@@ -41,24 +39,18 @@ const Login = () => {
   if (!toggles.dashboard) return <Error404Page />
 
   return (
-    <DesktopScreen title="Login">
-      {loading || authenticated ? (
-        <LoadingDialog text="Checking your session…" />
-      ) : (
-        <LoginDialog
-          message={loginMessageKind(searchParams.get('context'))}
-          paused={toggles.applicationsPaused}
-          onContinue={() =>
-            window.open(
-              process.env.NEXT_PUBLIC_DISCORD_OAUTH2_URL ?? '',
-              '_blank',
-              'width=500,height=750',
-            )
-          }
-          onClose={() => router.push('/')}
-        />
-      )}
-    </DesktopScreen>
+    <LoginScreen
+      checking={loading || authenticated}
+      message={loginMessageKind(searchParams.get('context'))}
+      paused={toggles.applicationsPaused}
+      onContinue={() =>
+        window.open(
+          process.env.NEXT_PUBLIC_DISCORD_OAUTH2_URL ?? '',
+          '_blank',
+          'width=500,height=750',
+        )
+      }
+    />
   )
 }
 

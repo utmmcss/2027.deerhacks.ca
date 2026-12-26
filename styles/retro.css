@@ -1,3 +1,10 @@
+/* A free copy of Windows 95's MS Sans Serif. Its pixels are 0.08em: whole at 12.5px and 25px. */
+@font-face {
+  font-family: W95FA;
+  src: url('/fonts/w95fa.woff2') format('woff2');
+  font-display: swap;
+}
+
 /* Windows XP "Luna" desktop on pure black for the public pages. Root tokens stay light-on-dark
    for text sitting on the desktop; .win-window/.win-raised/.win-sunken re-point them to
    black-on-beige so token classes (text-foreground, text-primary, ...) read inside windows. */
@@ -24,6 +31,14 @@
   --destructive-foreground: 0 0% 0%;
   --radius: 0;
   --xp-blue: #0b5bd3;
+  /* Window titles, icon labels and the taskbar. Text meant for reading stays in Tahoma. */
+  --pixel-font: W95FA, Tahoma, sans-serif;
+  /* Cuts one 2px art pixel (the deer's size) off each corner. */
+  --pixel-corners: polygon(
+    0 2px, 2px 2px, 2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px,
+    100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%,
+    2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px)
+  );
 
   background-color: #000;
   color: #e6e1f5;
@@ -69,7 +84,6 @@
 
 .retro-theme .win-raised {
   background-color: #ece9d8;
-  border-radius: 3px;
   box-shadow: inset 0 0 0 1px #fff, 0 0 0 1px #aca899;
 }
 
@@ -78,21 +92,26 @@
   box-shadow: inset 1px 1px #aca899, inset -1px -1px #fff;
 }
 
+/* The frame is drawn outside the box with hard shadows: 2px of blue, then a 2px dark outline. Each
+   side stops short of the corners, which makes them stepped. */
 .retro-theme .win-window {
+  --win-light: #5b9bff;
+  --win-blue: #0058e6;
+  --win-dark: #0046b8;
+  --win-edge: #0a1f6b;
   position: relative;
   background-color: #ece9d8;
-  padding: 0 3px 3px;
-  border-radius: 8px 8px 0 0;
-  box-shadow: 0 0 0 1px #0831d9, 3px 3px 0 rgb(0 0 0 / 0.35);
-  /* The 3px frame is the window's own blue background. */
-  border: 0;
-  background-image: linear-gradient(#0058e6, #0058e6);
-  background-size: 100% 100%;
-}
-
-/* Body keeps the beige; the window background above only shows as the 3px blue frame. */
-.retro-theme .win-window > :not(.win-titlebar):not(.retro-spec):not(.xp-tile-link) {
-  background-color: #ece9d8;
+  box-shadow:
+    0 -2px var(--win-light),
+    0 2px var(--win-blue),
+    -2px 0 var(--win-blue),
+    2px 0 var(--win-blue),
+    0 0 0 2px var(--win-edge),
+    0 -4px var(--win-edge),
+    0 4px var(--win-edge),
+    -4px 0 var(--win-edge),
+    4px 0 var(--win-edge),
+    6px 6px 0 2px rgb(0 0 0 / 0.35);
 }
 
 .retro-theme .win-titlebar {
@@ -100,39 +119,41 @@
   align-items: center;
   gap: 4px;
   min-height: 28px;
-  margin: 0 -3px;
-  padding: 3px 5px 3px 7px;
-  border-radius: 7px 7px 0 0;
-  background: linear-gradient(
-    to bottom,
-    #3d95ff 0%,
-    #0a5fd8 8%,
-    #0058e6 40%,
-    #0a5fd8 88%,
-    #0049c0 100%
-  );
+  padding: 2px 3px 4px 7px;
+  background: linear-gradient(var(--win-blue) calc(100% - 2px), var(--win-dark) 0);
   color: #fff;
-  font-weight: 700;
-  font-size: 13px;
-  text-shadow: 1px 1px 0 rgb(0 0 40 / 0.6);
+  font-family: var(--pixel-font);
+  font-size: 20px;
+  /* Bold the way Windows 95 did it: every letter drawn again one font pixel to the right. */
+  letter-spacing: 0.08em;
+  text-shadow: 0.08em 0 #fff;
 }
 
 .retro-theme .win-titlebar-btn {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
-  width: 21px;
-  height: 21px;
+  width: 22px;
+  height: 22px;
   padding: 0;
-  border: 1px solid #fff;
-  border-radius: 3px;
-  background: linear-gradient(135deg, #5b9bff, #1c5fe0 60%, #1450c8);
+  border: 2px solid #fff;
+  background: #2f6fe8;
+  box-shadow: inset 2px 2px #6ba3ff, inset -2px -2px #1446b0;
+  clip-path: var(--pixel-corners);
   color: #fff;
   text-shadow: none;
 }
 
 .retro-theme .win-titlebar-btn:last-child {
-  background: linear-gradient(135deg, #f08a6a, #e04a2a 60%, #c23a1a);
+  background: #e04a2a;
+  box-shadow: inset 2px 2px #f58d6c, inset -2px -2px #a82a14;
+}
+
+/* Inside the button, since the cut corners would cut an outline off too. */
+.retro-theme .win-titlebar-btn:focus-visible {
+  outline: 2px solid #ffe14a;
+  outline-offset: -2px;
 }
 
 .retro-theme .win-btn {
@@ -141,28 +162,27 @@
   justify-content: center;
   min-width: 75px;
   padding: 4px 12px;
-  border: 1px solid #003c74;
-  border-radius: 3px;
-  background: linear-gradient(to bottom, #fff, #ece9d8 85%, #d6d0c0);
+  border: 2px solid #003c74;
+  background: #ece9d8;
+  box-shadow: inset 2px 2px #fff, inset -2px -2px #c9c3ae;
+  clip-path: var(--pixel-corners);
   color: #000;
   font: inherit;
   cursor: pointer;
-  box-shadow: none;
 }
 
 .retro-theme .win-btn:hover:not(:disabled) {
-  box-shadow: inset 0 0 0 2px #f9b94a, inset 0 0 0 3px #f6932a;
+  box-shadow: inset 0 0 0 2px #f9b94a;
 }
 
 .retro-theme .win-btn:active:not(:disabled) {
-  background: linear-gradient(to bottom, #d6d0c0, #ece9d8);
-  box-shadow: inset 1px 1px 2px rgb(0 0 0 / 0.3);
+  background: #dcd7c4;
+  box-shadow: inset 2px 2px #b5af9a;
 }
 
 .retro-theme .win-btn:focus-visible {
   outline: 2px solid #0b5bd3;
-  outline-offset: 1px;
-  box-shadow: inset 0 0 0 2px #7ab0ff;
+  outline-offset: -4px;
 }
 
 .retro-theme .win-btn:disabled {
@@ -225,7 +245,7 @@
   }
 }
 
-/* The gradients are XP's own Luna blue, green and tray colours. */
+/* XP's Luna blue, green and tray colours, as flat bands. */
 .retro-theme .retro-taskbar {
   position: fixed;
   left: 0;
@@ -235,65 +255,42 @@
   display: flex;
   height: var(--taskbar-h);
   color: #fff;
-  font-size: 12px;
-  background: linear-gradient(
-    to bottom,
-    #1f2f86 0%,
-    #3165c4 3%,
-    #3682e5 6%,
-    #4490e6 10%,
-    #3883e5 12%,
-    #2b71e0 15%,
-    #2663da 18%,
-    #235bd6 20%,
-    #2258d5 23%,
-    #2157d6 38%,
-    #245ddb 54%,
-    #2562df 86%,
-    #245fdc 89%,
-    #2158d4 92%,
-    #1d4ec0 95%,
-    #1941a5 98%
-  );
+  font-family: var(--pixel-font);
+  font-size: 16px;
+  background: linear-gradient(#5b9bff 2px, #245ddb 0 calc(100% - 2px), #1941a5 0);
 }
 
 .retro-theme .retro-taskbar .win-btn {
   flex: none;
-  gap: 5px;
+  gap: 6px;
   min-width: 0;
-  padding: 0 calc(var(--taskbar-h) * 0.5) 1px calc(var(--taskbar-h) * 0.3);
+  padding: 0 calc(var(--taskbar-h) * 0.5) 0 calc(var(--taskbar-h) * 0.3);
   border: 0;
-  border-radius: 0 8px 8px 0;
-  background: linear-gradient(
-    to bottom,
-    #388238 0%,
-    #6dbb69 6%,
-    #49a147 16%,
-    #3c963c 45%,
-    #3b983b 85%,
-    #2f7d2f 100%
+  background: #3c963c;
+  box-shadow: inset 0 2px #7ccb78, inset -2px -2px #276b27;
+  clip-path: polygon(
+    0 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px,
+    100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%,
+    0 100%
   );
   color: #fff;
-  font-family: 'Franklin Gothic Medium', 'Trebuchet MS', Tahoma, sans-serif;
-  font-size: calc(var(--taskbar-h) * 0.55);
-  font-style: italic;
-  font-weight: 400;
+  font-size: calc(var(--taskbar-h) * 0.8);
   line-height: 1;
   text-transform: lowercase;
-  text-shadow: 1px 1px 1px rgb(0 0 0 / 0.4);
-  box-shadow: inset -1px 0 1px rgb(0 60 0 / 0.45), 1px 0 2px rgb(0 0 50 / 0.35);
+  text-shadow: 1px 1px 0 rgb(0 40 0 / 0.7);
 }
 
 .retro-theme .retro-taskbar .win-btn:hover {
-  box-shadow: inset -1px 0 1px rgb(0 60 0 / 0.45), 1px 0 2px rgb(0 0 50 / 0.35);
+  box-shadow: inset 0 2px #7ccb78, inset -2px -2px #276b27;
   filter: brightness(1.08);
 }
 
 /* Pushed in while the menu is open. */
 .retro-theme .retro-taskbar .win-btn[aria-expanded='true'],
 .retro-theme .retro-taskbar .win-btn:active {
-  background: linear-gradient(to bottom, #276b27 0%, #2f7d2f 20%, #348834 100%);
-  box-shadow: inset 1px 1px 3px rgb(0 40 0 / 0.5);
+  background: #2f7d2f;
+  box-shadow: inset 0 2px #1f571f;
   filter: none;
 }
 
@@ -303,9 +300,8 @@
 }
 
 .retro-theme .xp-start-flag {
-  width: 1.1em;
-  height: 1.1em;
-  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.3));
+  width: 18px;
+  height: 18px;
 }
 
 .retro-theme .xp-icon {
@@ -346,12 +342,13 @@
   min-width: 0;
   padding: 0 8px;
   overflow: hidden;
-  border-radius: 3px;
-  background: #1e52b7;
+  background: #1a479f;
+  box-shadow: inset 2px 2px #12337a;
+  clip-path: var(--pixel-corners);
   color: #fff;
   font: inherit;
+  line-height: 1;
   cursor: pointer;
-  box-shadow: inset 0 0 1px 1px rgb(0 0 0 / 0.2), inset 1px 1px 2px rgb(0 0 0 / 0.6);
 }
 
 .retro-theme .retro-task span {
@@ -366,8 +363,8 @@
 }
 
 .retro-theme .retro-task-back {
-  background: linear-gradient(to bottom, #6aa5fb 0%, #3f85f4 12%, #3c81f3 80%, #336fdc 100%);
-  box-shadow: inset -1px 0 rgb(0 0 0 / 0.25), inset 1px 1px 1px rgb(255 255 255 / 0.25);
+  background: #3c81f3;
+  box-shadow: inset 2px 2px #7ab0ff, inset -2px -2px #2a62c4;
 }
 
 .retro-theme .retro-task:hover {
@@ -386,23 +383,8 @@
   align-items: center;
   gap: 5px;
   padding: 0 12px 0 16px;
-  border-left: 1px solid #1042af;
-  background: linear-gradient(
-    to bottom,
-    #0c59b9 1%,
-    #139ee9 3%,
-    #18b5f2 10%,
-    #139beb 14%,
-    #1290e8 19%,
-    #0d8dea 63%,
-    #0d9ff1 81%,
-    #0f9eed 88%,
-    #119be9 91%,
-    #1392e2 94%,
-    #137ed7 97%,
-    #095bc9 100%
-  );
-  box-shadow: inset 1px 0 1px #18bbff;
+  border-left: 2px solid #1042af;
+  background: linear-gradient(#6fd0ff 2px, #1290e8 0 calc(100% - 2px), #095bc9 0);
   white-space: nowrap;
 }
 
@@ -411,16 +393,15 @@
   cursor: default;
 }
 
-/* The round arrow sits half on the tray's edge. */
+/* The arrow sits half on the tray's edge. */
 .retro-theme .xp-tray-arrow {
   position: absolute;
   top: 50%;
   left: -9px;
   display: flex;
-  padding: 3px;
-  border: 1px solid #8cc4ff;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #6db4ff, #1c62dd 65%, #164db5);
+  padding: 2px;
+  background: #1c62dd;
+  box-shadow: 0 -2px #8cc4ff, 0 2px #8cc4ff, -2px 0 #8cc4ff, 2px 0 #8cc4ff;
   color: #fff;
   cursor: pointer;
   transform: translateY(-50%);
@@ -461,11 +442,11 @@
   width: min(100vw, 380px);
   max-height: calc(var(--screen-h) - var(--taskbar-h));
   overflow-y: auto;
-  border-radius: 8px 8px 0 0;
   background: #2a63d9;
-  box-shadow: inset 0 0 0 2px #1f55cc, 3px 0 6px rgb(0 0 0 / 0.45);
+  box-shadow: inset 0 0 0 2px #1f55cc, 0 -2px #0a1f6b, 2px 0 #0a1f6b, 6px 0 rgb(0 0 0 / 0.35);
   color: #000;
-  font-size: 13px;
+  font-size: 18px;
+  line-height: 1.1;
 }
 
 .retro-theme .xp-start-header {
@@ -475,17 +456,14 @@
   gap: 10px;
   padding: 8px 10px;
   border-bottom: 2px solid #f0a040;
-  border-radius: 8px 8px 0 0;
-  background: linear-gradient(to bottom, #1868ce 0%, #0e60cb 12%, #1164cf 32%, #1b6cdb 65%, #2476dc 84%, #428fe3 100%);
+  background: linear-gradient(#5b9bff 2px, #1868ce 0 calc(100% - 4px), #0e55b0 0);
   color: #fff;
-  font-size: 18px;
-  font-weight: 700;
-  text-shadow: 1px 1px 2px rgb(0 0 0 / 0.55);
+  font-size: 28px;
+  text-shadow: 2px 2px 0 rgb(0 0 40 / 0.6);
 }
 
 .retro-theme .xp-start-header img {
   border: 2px solid #dfe9fb;
-  border-radius: 4px;
   background: #000;
 }
 
@@ -539,7 +517,6 @@
   margin-bottom: 4px;
   padding-bottom: 4px;
   border-bottom: 1px solid #d6d6d6;
-  font-weight: 700;
 }
 
 .retro-theme .xp-start-item:hover:not(:disabled),
@@ -576,7 +553,7 @@
   justify-content: flex-end;
   gap: 4px;
   padding: 2px 6px;
-  background: linear-gradient(to bottom, #4282d6 0%, #3b85e0 12%, #418ae3 50%, #2f77dd 90%, #2a63d9 100%);
+  background: linear-gradient(#5b9bff 2px, #3578de 0);
   color: #fff;
 }
 
@@ -587,8 +564,8 @@
 /* Window titles may be h1-h6/p; keep them plain title-bar text. */
 .retro-theme .win-titlebar > :is(h1, h2, h3, h4, h5, h6, p) {
   margin: 0;
-  font-family: inherit;
-  font-weight: 700;
+  font: inherit;
+  line-height: 1.2;
 }
 
 /* Photocopy look for event photos: harsh black-and-white, then a lavender "paper" tint and
@@ -784,38 +761,6 @@
   .retro-theme .retro-strands { animation: none; }
 }
 
-/* Deer art motion: petals drift. Static under reduced motion. */
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes home-art-drift {
-    0%, 100% { transform: translate(0, 0) rotate(0deg); }
-    50% { transform: translate(1.2%, 1.8%) rotate(1.5deg); }
-  }
-  .retro-theme .home-art-petal { animation: home-art-drift 9s ease-in-out infinite; }
-  .retro-theme .home-art-petal-2 { animation-duration: 11s; animation-delay: -2s; }
-  .retro-theme .home-art-petal-3 { animation-duration: 13s; animation-delay: -5s; }
-  .retro-theme .home-art-petal-4 { animation-duration: 10s; animation-delay: -7s; }
-  .retro-theme .home-art-petal-5 { animation-duration: 14s; animation-delay: -3s; }
-  .retro-theme .home-art-petal-6 { animation-duration: 12s; animation-delay: -9s; }
-}
-
-/* Deer art behind the log-on and message screens. */
-.retro-theme .home-art {
-  height: clamp(5rem, calc(var(--screen-h) - 37.75rem), 65.6vw);
-}
-@media (max-width: 767px) and (max-height: 740px) {
-  .retro-theme .home-art { height: clamp(5rem, calc(var(--screen-h) - 32.75rem), 65.6vw); }
-}
-@media (min-width: 768px) {
-  .retro-theme .home-art {
-    width: min(max(66%, 42rem), max(12rem, calc((var(--screen-h) - 34rem) * 1.52)));
-    height: auto;
-    aspect-ratio: 1152 / 756;
-  }
-}
-@media (min-width: 1024px) {
-  .retro-theme .home-art { width: max(66%, 42rem); }
-}
-
 /* ---------- home desktop ---------- */
 .retro-theme .xp-desktop {
   min-height: calc(var(--screen-h) - var(--taskbar-h));
@@ -837,14 +782,14 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  width: 88px;
-  padding: 4px 2px;
-  color: #fff;
-  font-size: 13px;
-  line-height: 1.25;
+  width: 92px;
+  padding: 4px 0;
+  color: #000;
+  font-family: var(--pixel-font);
+  font-size: 18px;
+  line-height: 1;
   text-align: center;
   text-decoration: none;
-  text-shadow: 1px 1px 1px #000, 1px 1px 3px #000, 0 0 3px rgb(0 0 0 / 0.8);
 }
 
 .retro-theme .xp-desktop-icons .xp-icon {
@@ -852,11 +797,12 @@
 }
 
 .retro-theme .xp-desktop-icons span {
-  padding: 1px 4px;
+  padding: 1px;
 }
 
 .retro-theme .xp-desktop-icons a:hover span {
-  background: rgb(11 97 255 / 0.45);
+  background: #316ac5;
+  color: #fff;
 }
 
 .retro-theme .xp-desktop-icons a:focus-visible {
@@ -866,7 +812,7 @@
 .retro-theme .xp-desktop-icons a:focus-visible span {
   outline: 1px dotted #fff;
   background: #316ac5;
-  text-shadow: none;
+  color: #fff;
 }
 
 /* Site links and junk files share one flow of icons... */
@@ -1042,10 +988,191 @@
   }
 }
 
+/* One message on the desktop (DesktopScreen.tsx). The space around it lets clicks through to the
+   deer. */
+.retro-theme .xp-desktop-message {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 72px;
+  pointer-events: none;
+}
+
+.retro-theme .xp-desktop-message > * {
+  pointer-events: auto;
+}
+
 /* ---------- log-on screen ---------- */
-/* The log-on window is taller than the home dialog on phones, so the art gives up more height. */
-@media (max-width: 767px) {
-  .retro-theme .logon-desktop .home-art { height: clamp(4rem, calc(var(--screen-h) - 33rem), 65.6vw); }
+/* The XP welcome screen: dark bands above and below, the site on the left, the account on the
+   right. */
+.retro-theme .logon {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(var(--screen-h) - var(--taskbar-h));
+  background: #00309c;
+  color: #fff;
+}
+
+.retro-theme .logon-middle {
+  display: grid;
+  flex: 1;
+  align-content: center;
+  gap: 24px;
+  margin-top: 48px;
+  padding: 32px 20px;
+  border-top: 2px solid #a9c1f5;
+  border-bottom: 2px solid #f0a040;
+  background: #3f68cf radial-gradient(ellipse 55% 70% at 12% 0, #86a6ec, transparent);
+}
+
+.retro-theme .logon-intro {
+  padding-bottom: 24px;
+  border-bottom: 1px solid #a9c1f5;
+}
+
+.retro-theme .logon-intro h1 {
+  margin: 0;
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  line-height: 0.9;
+  text-shadow: 3px 3px 0 #00309c;
+}
+
+.retro-theme .logon-intro p {
+  margin: 12px 0 0;
+  font-size: 18px;
+}
+
+.retro-theme .logon-account {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 460px;
+}
+
+.retro-theme .logon-tile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+  border: 1px solid #a9c1f5;
+  background: #00309c;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.retro-theme .logon-tile:hover:not(:disabled) {
+  background: #0a3fb8;
+}
+
+.retro-theme .logon-tile:hover:not(:disabled) .logon-picture {
+  border-color: #ffc64a;
+}
+
+.retro-theme .logon-tile:focus-visible,
+.retro-theme .logon a:focus-visible {
+  outline: 2px solid #ffc64a;
+  outline-offset: 2px;
+}
+
+.retro-theme .logon-tile:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* The deer's first frame in front of flat pieces of the wallpaper's sky and hill. */
+.retro-theme .logon-picture {
+  flex: none;
+  width: 86px;
+  height: 86px;
+  border: 3px solid #fff;
+  background:
+    url('/home/desktop/deer-sprite.png') 0 0 / 320px 800px no-repeat,
+    linear-gradient(#5b9bff 0 56px, #7aa812 56px 66px, #5f8f0c 66px);
+  image-rendering: pixelated;
+}
+
+.retro-theme .logon-tile-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.retro-theme .logon-tile-note {
+  display: block;
+  margin-top: 6px;
+  color: #d5e1fb;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.retro-theme .logon-terms {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.retro-theme .logon-terms a,
+.retro-theme .logon-bottom a {
+  color: #fff;
+  text-decoration: underline;
+}
+
+.retro-theme .logon .win-alert {
+  color: #000;
+}
+
+.retro-theme .logon .win-alert a {
+  color: var(--xp-blue);
+}
+
+.retro-theme .logon-bottom {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  padding: 0 20px;
+  font-size: 14px;
+}
+
+@media (min-width: 900px) {
+  .retro-theme .logon-middle {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 0;
+    margin-top: 72px;
+    padding: 32px 40px;
+  }
+
+  .retro-theme .logon-intro,
+  .retro-theme .logon-account {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 300px;
+  }
+
+  .retro-theme .logon-intro {
+    padding: 0 40px 0 0;
+    border: 0;
+    border-right: 1px solid #a9c1f5;
+    text-align: right;
+  }
+
+  .retro-theme .logon-account {
+    padding-left: 40px;
+    max-width: 520px;
+  }
+
+  .retro-theme .logon-bottom {
+    padding: 0 40px;
+  }
 }
 
 /* XP message inside a window: white strip with a round icon. */
@@ -1064,7 +1191,6 @@
   height: 18px;
   overflow: hidden;
   border: 1px solid #7f7f7f;
-  border-radius: 3px;
   background: #fff;
 }
 
@@ -1116,7 +1242,6 @@
   inset: 0;
   z-index: 1;
   padding: 0;
-  border-radius: 8px 8px 0 0;
   background: transparent;
   cursor: pointer;
 }
@@ -1124,17 +1249,15 @@
 .retro-theme .xp-tile-link:hover,
 .retro-theme .xp-tile-link:focus-visible {
   outline: 2px solid #f9b94a;
-  outline-offset: 2px;
+  outline-offset: 4px;
 }
 
 /* An unavailable tile looks like XP's inactive window. */
 .retro-theme .xp-tile-disabled {
-  background-image: linear-gradient(#7a96df, #7a96df);
-  box-shadow: 0 0 0 1px #6d88cf, 3px 3px 0 rgb(0 0 0 / 0.35);
-}
-
-.retro-theme .xp-tile-disabled .win-titlebar {
-  background: linear-gradient(to bottom, #9db9eb 0%, #7f9de0 10%, #7a96df 90%, #6d88cf 100%);
+  --win-light: #b3c6ef;
+  --win-blue: #7a96df;
+  --win-dark: #6d88cf;
+  --win-edge: #42549a;
 }
 
 .retro-theme .xp-tile-disabled .xp-tile-icon {
