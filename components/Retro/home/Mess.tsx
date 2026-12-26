@@ -6,6 +6,9 @@ import { applicationsOpen, desktopLinks, type PopupName } from '../content'
 import { PopupLink } from '../Popups'
 import { XpIcon } from '../win95'
 
+import { SECRETS } from './commands'
+import { useFoundSecrets } from './secrets'
+
 // What is inside the junk files on the home desktop. All jokes, except that two of them lead to sign-up.
 
 /** Pre-register, or Apply once applications open. */
@@ -113,21 +116,72 @@ const TRASH = [
   ['node_modules (2)', '412,907 items'],
 ]
 
+const ALL_VARIATIONS = Object.values(SECRETS).reduce((sum, v) => sum + v.length, 0)
+
+/** The hidden Command Prompt commands found on this device, without giving away the rest. */
+const FoundCommands = () => {
+  const found = useFoundSecrets()
+  const total = Object.keys(SECRETS).length
+  const commands = found.filter((name) => Object.keys(SECRETS).includes(name))
+  const rows = commands.map((name) => {
+    const seen = SECRETS[name].filter((v) => found.includes(v))
+    return { name, seen, left: SECRETS[name].length - seen.length }
+  })
+  const seenVariations = rows.reduce((sum, r) => sum + r.seen.length, 0)
+
+  return (
+    <>
+      <div className="p-3 text-sm">
+        <p className="m-0 font-bold">Secret commands you dug up</p>
+        <p className="m-0 mt-1">
+          Commands: {commands.length} of {total} found, {total - commands.length} left
+        </p>
+        <p className="m-0">
+          Variations: {seenVariations} of {ALL_VARIATIONS} found, {ALL_VARIATIONS - seenVariations}{' '}
+          left
+        </p>
+        {!commands.length && <p className="m-0 mt-1">Try typing things in the Command Prompt.</p>}
+      </div>
+      {commands.length > 0 && (
+        <table className="xp-files">
+          <thead>
+            <tr>
+              <th scope="col">Command</th>
+              <th scope="col">Variations</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(({ name, seen, left }) => (
+              <tr key={name}>
+                <td>{name}</td>
+                <td>{[...seen, ...(left ? [`${left} left`] : [])].join(', ') || 'none'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </>
+  )
+}
+
 export const RecycleBin = () => (
-  <table className="xp-files">
-    <thead>
-      <tr>
-        <th scope="col">Name</th>
-        <th scope="col">Size</th>
-      </tr>
-    </thead>
-    <tbody>
-      {TRASH.map(([name, size]) => (
-        <tr key={name}>
-          <td>{name}</td>
-          <td>{size}</td>
+  <>
+    <table className="xp-files">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Size</th>
         </tr>
-      ))}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        {TRASH.map(([name, size]) => (
+          <tr key={name}>
+            <td>{name}</td>
+            <td>{size}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <FoundCommands />
+  </>
 )

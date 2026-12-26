@@ -7,6 +7,7 @@ import { applicationsOpen, desktopLinks, JUNK_FILES } from '../content'
 import { usePopups } from '../Popups'
 
 import { runCommand } from './commands'
+import { rememberSecrets } from './secrets'
 
 const PROMPT = 'C:\\deerhacks> '
 const LEFTOVERS = `${PROMPT}git commit -m "fix"
@@ -45,6 +46,7 @@ const CommandPrompt = () => {
     if (line.trim()) setHistory((h) => [...h, line].slice(-MAX_ENTRIES))
     setLine('')
     setBack(0)
+    if (result.secret) rememberSecrets(result.secret)
 
     if (result.exit) return close('cmd')
     if (result.open === 'join') {
