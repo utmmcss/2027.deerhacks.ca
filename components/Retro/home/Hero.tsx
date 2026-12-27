@@ -8,6 +8,7 @@ import { PopupLink, usePopups } from '../Popups'
 import { XpIcon } from '../win95'
 
 import DesktopDeer from './DesktopDeer'
+import DesktopSelection from './DesktopSelection'
 
 /** The home page: a programmer's messy Windows XP desktop. The site's own links keep a tidy column. */
 const Hero = () => {
@@ -74,6 +75,7 @@ const Hero = () => {
           height={688}
         />
       </a>
+      <DesktopSelection />
     </section>
   )
 }
