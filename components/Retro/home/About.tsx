@@ -32,7 +32,7 @@ const photos = [
   { src: '/photos/2023.webp', alt: 'DeerHacks 2023 hackers', caption: 'DeerHacks 2023' },
   { src: '/photos/2024.webp', alt: 'DeerHacks 2024 hackers', caption: 'DeerHacks 2024' },
   { src: '/photos/gallery/large_DSC_02062_4f050471fd.jpg', alt: 'Hackers at DeerHacks', caption: 'building' },
-  { src: '/photos/gallery/large_DSC_02254_a34ea72c91.jpg', alt: 'Hackers working in a lecture hall', caption: 'late nights' },
+  { src: '/photos/gallery/large_DSC_02671_11e286d794.jpg', alt: 'Three hackers working around a laptop', caption: 'late nights' },
   { src: '/photos/gallery/large_DSC_02481_e4a7fcd682.jpg', alt: 'Participants gathered at DeerHacks', caption: 'together' },
 ]
 
@@ -65,7 +65,7 @@ const About = () => (
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {photos.map((p) => (
           <figure key={p.src} className="m-0">
-            <div className="win-sunken retro-photocopy relative aspect-square w-full">
+            <div className="win-sunken relative aspect-square w-full">
               <Image src={p.src} alt={p.alt} fill sizes="(min-width: 1024px) 180px, 45vw" className="object-cover p-[3px]" />
             </div>
             <figcaption className="mt-1 text-center text-sm">{p.caption}</figcaption>

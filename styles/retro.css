@@ -568,23 +568,6 @@
   line-height: 1.2;
 }
 
-/* Photocopy look for event photos: harsh black-and-white, then a lavender "paper" tint and
-   halftone dots multiplied on top. Inset 3px matches the sunken frame's bevel. */
-.retro-theme .retro-photocopy img {
-  filter: grayscale(1) contrast(1.8) brightness(1.1);
-}
-
-.retro-theme .retro-photocopy::after {
-  content: '';
-  position: absolute;
-  inset: 3px;
-  pointer-events: none;
-  background:
-    radial-gradient(circle, rgb(0 0 0 / 0.5) 0.8px, transparent 1.3px) 0 0 / 4px 4px,
-    #b9a4ff;
-  mix-blend-mode: multiply;
-}
-
 /* ---------- zine collage ---------- */
 /* Pieces pasted down like a flyer: alternate tilt and offset, slight overlap, tape on top.
    Phones get a smaller tilt and no offset so text stays readable and nothing leaves the screen. */
@@ -710,30 +693,6 @@
     currentColor 3px 5px,
     transparent 5px 6px
   );
-}
-
-/* Crop marks: a border masked down to its four corners, just outside the photo. */
-.retro-theme .retro-photocopy::before {
-  content: '';
-  position: absolute;
-  inset: -6px;
-  border: 1px solid rgb(230 225 245 / 0.6);
-  pointer-events: none;
-  -webkit-mask:
-    linear-gradient(#000 0 0) top left / 10px 10px no-repeat,
-    linear-gradient(#000 0 0) top right / 10px 10px no-repeat,
-    linear-gradient(#000 0 0) bottom left / 10px 10px no-repeat,
-    linear-gradient(#000 0 0) bottom right / 10px 10px no-repeat;
-  mask:
-    linear-gradient(#000 0 0) top left / 10px 10px no-repeat,
-    linear-gradient(#000 0 0) top right / 10px 10px no-repeat,
-    linear-gradient(#000 0 0) bottom left / 10px 10px no-repeat,
-    linear-gradient(#000 0 0) bottom right / 10px 10px no-repeat;
-}
-
-/* Every other photo gets a cobalt duotone instead of lavender. */
-.retro-theme figure:nth-child(even) > .retro-photocopy::after {
-  background-color: #5b8cff;
 }
 
 /* Chrome strands bursting from the hero's top-right, past the window edge and over the pixel

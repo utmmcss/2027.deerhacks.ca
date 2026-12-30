@@ -26,40 +26,80 @@ const PrivacyPolicy = dynamic(() => import('./PrivacyPolicy'))
 const Schedule = dynamic(() => import('./Schedule'))
 
 const photos = [
+  // DeerHacks V, from MLH's public event gallery. Wide, so nobody is cropped out.
+  {
+    src: '/photos/gallery/2026-group.jpg',
+    alt: 'Prize winners and organizers together at the front of a lecture hall',
+    wide: true,
+  },
+  {
+    src: '/photos/gallery/2026-lecture-hall.jpg',
+    alt: 'Hackers on laptops in a full lecture hall',
+    wide: true,
+  },
+  {
+    src: '/photos/gallery/2026-poker.jpg',
+    alt: 'Hackers playing poker around a green table',
+    wide: true,
+  },
+  {
+    src: '/photos/gallery/2026-snow.jpg',
+    alt: 'Snow falling on campus at night',
+    wide: true,
+  },
+  {
+    src: '/photos/gallery/2026-winners.jpg',
+    alt: 'Hackers and organizers posing with prizes',
+    wide: true,
+  },
   {
     src: '/photos/gallery/large_DSC_02062_4f050471fd.jpg',
     alt: 'Hackers at DeerHacks',
-    caption: 'DeerHacks 2024',
   },
   {
-    src: '/photos/gallery/large_DSC_02254_a34ea72c91.jpg',
-    alt: 'Hackers working in a lecture hall',
-    caption: 'late nights',
+    src: '/photos/gallery/large_DSC_02671_11e286d794.jpg',
+    alt: 'Three hackers working around a laptop',
   },
   {
     src: '/photos/gallery/large_DSC_02481_e4a7fcd682.jpg',
     alt: 'Participants gathered at DeerHacks',
-    caption: 'see you soon',
   },
 ]
 
+const GALLERY = 'https://majorleaguehacking.smugmug.com/Event-Photos/DeerHacks-V-s202/n-WTmxvx'
+
+/** Two large photos on top, then rows of three. */
 const PastDeerHacks = () => (
-  <div className="grid gap-3 sm:grid-cols-3">
-    {photos.map((p) => (
-      <figure key={p.src} className="m-0">
-        <div className="win-sunken retro-photocopy relative aspect-square w-full p-0">
+  <>
+    <div className="grid gap-3 sm:grid-cols-6">
+      {photos.map((p, i) => (
+        <div
+          key={p.src}
+          className={`win-sunken relative w-full p-0 ${p.wide ? 'aspect-[3/2]' : 'aspect-square'} ${
+            i < 2 ? 'sm:col-span-3' : 'sm:col-span-2'
+          }`}
+        >
           <Image
             src={p.src}
             alt={p.alt}
             fill
-            sizes="(min-width: 640px) 280px, 90vw"
+            sizes={`(min-width: 640px) ${i < 2 ? 400 : 280}px, 90vw`}
             className="object-cover p-[3px]"
           />
         </div>
-        <figcaption className="mt-1 text-center text-sm">{p.caption}</figcaption>
-      </figure>
-    ))}
-  </div>
+      ))}
+    </div>
+    <p className="m-0 mt-4 mb-1 text-center">
+      <a
+        href={GALLERY}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="win-btn px-6 font-bold no-underline"
+      >
+        See past DeerHacks
+      </a>
+    </p>
+  </>
 )
 
 const TEXT = 'space-y-8 p-4 sm:p-6'
